@@ -1,0 +1,7 @@
+  "ticket": {
+    "what_is_wrong": ["string"],
+    "what_has_been_done": ["string"],
+    "what_will_be_done": ["string"],
+    "open_questions": ["string"]
+  },
+  "learning_candidates": ["string"],

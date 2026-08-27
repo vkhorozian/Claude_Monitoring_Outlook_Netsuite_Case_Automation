@@ -1,0 +1,1168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <h2>Sandbox</h2>
+    <p class="subtitle">Compare stats display layouts — same data, different presentation</p>
+</section>
+
+<section class="panel panel-minimal sandbox-picker">
+    <fieldset class="sandbox-radios">
+        <legend class="sandbox-legend">Layout</legend>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="1" checked>
+            <span>1 — Compact pills</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="2">
+            <span>2 — Dense table</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="3">
+            <span>3 — Grouped lists</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="4">
+            <span>4 — Bar metrics</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="5">
+            <span>5 — Mini cards</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="6">
+            <span>6 — Inline row</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="7">
+            <span>7 — Definition grid</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="8">
+            <span>8 — Hero + secondary</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="9">
+            <span>9 — Column dividers</span>
+        </label>
+        <label class="sandbox-radio">
+            <input type="radio" name="layout" value="10">
+            <span>10 — Dot leaders</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-hero">
+            <input type="radio" name="layout" value="11">
+            <span>11 — Hero stacked</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-hero">
+            <input type="radio" name="layout" value="12">
+            <span>12 — Dual hero</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-hero">
+            <input type="radio" name="layout" value="13">
+            <span>13 — Hero accent bar</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-hero">
+            <input type="radio" name="layout" value="14">
+            <span>14 — Hero card</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-hero">
+            <input type="radio" name="layout" value="15">
+            <span>15 — Hero mini grid</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-accent">
+            <input type="radio" name="layout" value="16">
+            <span>16 — Accent panel</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-accent">
+            <input type="radio" name="layout" value="17">
+            <span>17 — Accent side hero</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-accent">
+            <input type="radio" name="layout" value="18">
+            <span>18 — Accent stat tiles</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="19">
+            <span>19 — Scoreboard</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="20">
+            <span>20 — Ring gauges</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="21">
+            <span>21 — Bento mosaic</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="22">
+            <span>22 — Terminal</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="23">
+            <span>23 — Watermark type</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="24">
+            <span>24 — Bento ribbons</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="25">
+            <span>25 — Bento split frame</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="26">
+            <span>26 — Mosaic strips</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="27">
+            <span>27 — Bento stackboard</span>
+        </label>
+        <label class="sandbox-radio sandbox-radio-alt">
+            <input type="radio" name="layout" value="28">
+            <span>28 — Hybrid matrix</span>
+        </label>
+    </fieldset>
+</section>
+
+<div id="sandbox-preview">
+
+{# ── Layout 1: Compact pills ── #}
+<div class="sandbox-layout is-active" data-layout="1">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-pills">
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Total</span> <strong>{{ stats.total }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Unread</span> <strong>{{ stats.unread }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Today</span> <strong>{{ stats.today }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">This week</span> <strong>{{ stats.this_week }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Attachments</span> <strong>{{ stats.with_attachments }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Failures</span> <strong>{{ stats.failures }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Folders</span> <strong>{{ stats.monitored_folder_count }}</strong></span>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-pills">
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Analyzed</span> <strong>{{ ai_stats.analyzed }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Awaiting</span> <strong>{{ ai_stats.awaiting_analysis }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">In queue</span> <strong>{{ ai_stats.pending }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Failed</span> <strong>{{ ai_stats.failed }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Review</span> <strong>{{ ai_stats.review_required }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">High</span> <strong>{{ ai_stats.high_priority }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Urgent</span> <strong>{{ ai_stats.urgent }}</strong></span>
+            <span class="sandbox-pill"><span class="sandbox-pill-label">Technician</span> <strong>{{ ai_stats.technician_required }}</strong></span>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 2: Dense table ── #}
+<div class="sandbox-layout" data-layout="2">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <table class="sandbox-table">
+                <tbody>
+                    <tr><th>Total emails</th><td>{{ stats.total }}</td></tr>
+                    <tr><th>Unread</th><td>{{ stats.unread }}</td></tr>
+                    <tr><th>Today</th><td>{{ stats.today }}</td></tr>
+                    <tr><th>This week</th><td>{{ stats.this_week }}</td></tr>
+                    <tr><th>With attachments</th><td>{{ stats.with_attachments }}</td></tr>
+                    <tr><th>Processing failures</th><td>{{ stats.failures }}</td></tr>
+                    <tr><th>Monitored folders</th><td>{{ stats.monitored_folder_count }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <table class="sandbox-table">
+                <tbody>
+                    <tr><th>Analyzed</th><td>{{ ai_stats.analyzed }}</td></tr>
+                    <tr><th>Awaiting analysis</th><td>{{ ai_stats.awaiting_analysis }}</td></tr>
+                    <tr><th>In queue / processing</th><td>{{ ai_stats.pending }}</td></tr>
+                    <tr><th>AI failures</th><td>{{ ai_stats.failed }}</td></tr>
+                    <tr><th>Human review</th><td>{{ ai_stats.review_required }}</td></tr>
+                    <tr><th>High priority</th><td>{{ ai_stats.high_priority }}</td></tr>
+                    <tr><th>Urgent</th><td>{{ ai_stats.urgent }}</td></tr>
+                    <tr><th>Technician required</th><td>{{ ai_stats.technician_required }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 3: Grouped lists ── #}
+<div class="sandbox-layout" data-layout="3">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <ul class="sandbox-list">
+                <li><span>Total emails</span><span>{{ stats.total }}</span></li>
+                <li><span>Unread</span><span>{{ stats.unread }}</span></li>
+                <li><span>Today</span><span>{{ stats.today }}</span></li>
+                <li><span>This week</span><span>{{ stats.this_week }}</span></li>
+                <li><span>With attachments</span><span>{{ stats.with_attachments }}</span></li>
+                <li><span>Processing failures</span><span>{{ stats.failures }}</span></li>
+                <li><span>Monitored folders</span><span>{{ stats.monitored_folder_count }}</span></li>
+            </ul>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <ul class="sandbox-list">
+                <li><span>Analyzed</span><span>{{ ai_stats.analyzed }}</span></li>
+                <li><span>Awaiting analysis</span><span>{{ ai_stats.awaiting_analysis }}</span></li>
+                <li><span>In queue / processing</span><span>{{ ai_stats.pending }}</span></li>
+                <li><span>AI failures</span><span>{{ ai_stats.failed }}</span></li>
+                <li><span>Human review</span><span>{{ ai_stats.review_required }}</span></li>
+                <li><span>High priority</span><span>{{ ai_stats.high_priority }}</span></li>
+                <li><span>Urgent</span><span>{{ ai_stats.urgent }}</span></li>
+                <li><span>Technician required</span><span>{{ ai_stats.technician_required }}</span></li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 4: Bar metrics (scale vs total / analyzed) ── #}
+<div class="sandbox-layout" data-layout="4">
+    {% set gen_max = [stats.total, stats.unread, stats.today, stats.this_week, stats.with_attachments, stats.failures, stats.monitored_folder_count] | max %}
+    {% if gen_max < 1 %}{% set gen_max = 1 %}{% endif %}
+    {% set ai_max = [ai_stats.analyzed, ai_stats.awaiting_analysis, ai_stats.pending, ai_stats.failed, ai_stats.review_required, ai_stats.high_priority, ai_stats.urgent, ai_stats.technician_required] | max %}
+    {% if ai_max < 1 %}{% set ai_max = 1 %}{% endif %}
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-bars">
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Total</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.total / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.total }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Unread</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.unread / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.unread }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Today</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.today / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.today }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">This week</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.this_week / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.this_week }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Attachments</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.with_attachments / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.with_attachments }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Failures</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill sandbox-bar-fill-warn" style="width: {{ (stats.failures / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.failures }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Folders</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (stats.monitored_folder_count / gen_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ stats.monitored_folder_count }}</span></div>
+            </div>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-bars">
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Analyzed</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (ai_stats.analyzed / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.analyzed }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Awaiting</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (ai_stats.awaiting_analysis / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.awaiting_analysis }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">In queue</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (ai_stats.pending / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.pending }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Failed</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill sandbox-bar-fill-warn" style="width: {{ (ai_stats.failed / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.failed }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Review</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill sandbox-bar-fill-warn" style="width: {{ (ai_stats.review_required / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.review_required }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">High</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (ai_stats.high_priority / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.high_priority }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Urgent</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill sandbox-bar-fill-warn" style="width: {{ (ai_stats.urgent / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.urgent }}</span></div>
+                <div class="sandbox-bar-row"><span class="sandbox-bar-label">Technician</span><div class="sandbox-bar-track"><div class="sandbox-bar-fill" style="width: {{ (ai_stats.technician_required / ai_max * 100) | round }}%"></div></div><span class="sandbox-bar-value">{{ ai_stats.technician_required }}</span></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 5: Mini cards ── #}
+<div class="sandbox-layout" data-layout="5">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-mini-grid">
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Total</span><span class="sandbox-mini-value">{{ stats.total }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Unread</span><span class="sandbox-mini-value">{{ stats.unread }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Today</span><span class="sandbox-mini-value">{{ stats.today }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">This week</span><span class="sandbox-mini-value">{{ stats.this_week }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Attachments</span><span class="sandbox-mini-value">{{ stats.with_attachments }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Failures</span><span class="sandbox-mini-value">{{ stats.failures }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Folders</span><span class="sandbox-mini-value">{{ stats.monitored_folder_count }}</span></div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-mini-grid">
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Analyzed</span><span class="sandbox-mini-value">{{ ai_stats.analyzed }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Awaiting</span><span class="sandbox-mini-value">{{ ai_stats.awaiting_analysis }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">In queue</span><span class="sandbox-mini-value">{{ ai_stats.pending }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Failed</span><span class="sandbox-mini-value">{{ ai_stats.failed }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Review</span><span class="sandbox-mini-value">{{ ai_stats.review_required }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">High</span><span class="sandbox-mini-value">{{ ai_stats.high_priority }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Urgent</span><span class="sandbox-mini-value">{{ ai_stats.urgent }}</span></div>
+            <div class="sandbox-mini-card"><span class="sandbox-mini-label">Technician</span><span class="sandbox-mini-value">{{ ai_stats.technician_required }}</span></div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 6: Inline row with dividers ── #}
+<div class="sandbox-layout" data-layout="6">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-inline-row">
+            <span class="sandbox-inline-item"><strong>{{ stats.total }}</strong> total</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.unread }}</strong> unread</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.today }}</strong> today</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.this_week }}</strong> week</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.with_attachments }}</strong> attachments</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.failures }}</strong> failures</span>
+            <span class="sandbox-inline-item"><strong>{{ stats.monitored_folder_count }}</strong> folders</span>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-inline-row">
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.analyzed }}</strong> analyzed</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.awaiting_analysis }}</strong> awaiting</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.pending }}</strong> queue</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.failed }}</strong> failed</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.review_required }}</strong> review</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.high_priority }}</strong> high</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.urgent }}</strong> urgent</span>
+            <span class="sandbox-inline-item"><strong>{{ ai_stats.technician_required }}</strong> tech</span>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 7: Definition grid (dl) ── #}
+<div class="sandbox-layout" data-layout="7">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <dl class="sandbox-dl">
+                <dt>Total emails</dt><dd>{{ stats.total }}</dd>
+                <dt>Unread</dt><dd>{{ stats.unread }}</dd>
+                <dt>Today</dt><dd>{{ stats.today }}</dd>
+                <dt>This week</dt><dd>{{ stats.this_week }}</dd>
+                <dt>With attachments</dt><dd>{{ stats.with_attachments }}</dd>
+                <dt>Processing failures</dt><dd>{{ stats.failures }}</dd>
+                <dt>Monitored folders</dt><dd>{{ stats.monitored_folder_count }}</dd>
+            </dl>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <dl class="sandbox-dl">
+                <dt>Analyzed</dt><dd>{{ ai_stats.analyzed }}</dd>
+                <dt>Awaiting analysis</dt><dd>{{ ai_stats.awaiting_analysis }}</dd>
+                <dt>In queue</dt><dd>{{ ai_stats.pending }}</dd>
+                <dt>AI failures</dt><dd>{{ ai_stats.failed }}</dd>
+                <dt>Human review</dt><dd>{{ ai_stats.review_required }}</dd>
+                <dt>High priority</dt><dd>{{ ai_stats.high_priority }}</dd>
+                <dt>Urgent</dt><dd>{{ ai_stats.urgent }}</dd>
+                <dt>Technician required</dt><dd>{{ ai_stats.technician_required }}</dd>
+            </dl>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 8: Hero number + secondary strip ── #}
+<div class="sandbox-layout" data-layout="8">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-hero">
+            <div class="sandbox-hero-main">
+                <span class="sandbox-hero-value">{{ stats.total }}</span>
+                <span class="sandbox-hero-label">Total emails</span>
+            </div>
+            <div class="sandbox-hero-secondary">
+                <span><strong>{{ stats.unread }}</strong> unread</span>
+                <span><strong>{{ stats.today }}</strong> today</span>
+                <span><strong>{{ stats.this_week }}</strong> this week</span>
+                <span><strong>{{ stats.with_attachments }}</strong> attachments</span>
+                <span><strong>{{ stats.failures }}</strong> failures</span>
+                <span><strong>{{ stats.monitored_folder_count }}</strong> folders</span>
+            </div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-hero">
+            <div class="sandbox-hero-main">
+                <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-hero-label">Analyzed</span>
+            </div>
+            <div class="sandbox-hero-secondary">
+                <span><strong>{{ ai_stats.awaiting_analysis }}</strong> awaiting</span>
+                <span><strong>{{ ai_stats.pending }}</strong> in queue</span>
+                <span><strong>{{ ai_stats.failed }}</strong> failed</span>
+                <span><strong>{{ ai_stats.review_required }}</strong> review</span>
+                <span><strong>{{ ai_stats.high_priority }}</strong> high</span>
+                <span><strong>{{ ai_stats.urgent }}</strong> urgent</span>
+                <span><strong>{{ ai_stats.technician_required }}</strong> technician</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 9: Column dividers ── #}
+<div class="sandbox-layout" data-layout="9">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-columns">
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.total }}</span><span class="sandbox-col-label">Total</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.unread }}</span><span class="sandbox-col-label">Unread</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.today }}</span><span class="sandbox-col-label">Today</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.this_week }}</span><span class="sandbox-col-label">Week</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.with_attachments }}</span><span class="sandbox-col-label">Attach</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.failures }}</span><span class="sandbox-col-label">Failed</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ stats.monitored_folder_count }}</span><span class="sandbox-col-label">Folders</span></div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-columns">
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.analyzed }}</span><span class="sandbox-col-label">Analyzed</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.awaiting_analysis }}</span><span class="sandbox-col-label">Awaiting</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.pending }}</span><span class="sandbox-col-label">Queue</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.failed }}</span><span class="sandbox-col-label">Failed</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.review_required }}</span><span class="sandbox-col-label">Review</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.high_priority }}</span><span class="sandbox-col-label">High</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.urgent }}</span><span class="sandbox-col-label">Urgent</span></div>
+            <div class="sandbox-col"><span class="sandbox-col-value">{{ ai_stats.technician_required }}</span><span class="sandbox-col-label">Tech</span></div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 10: Dot leaders ── #}
+<div class="sandbox-layout" data-layout="10">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <ul class="sandbox-dots">
+                <li><span class="sandbox-dots-label">Total emails</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.total }}</span></li>
+                <li><span class="sandbox-dots-label">Unread</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.unread }}</span></li>
+                <li><span class="sandbox-dots-label">Today</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.today }}</span></li>
+                <li><span class="sandbox-dots-label">This week</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.this_week }}</span></li>
+                <li><span class="sandbox-dots-label">With attachments</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.with_attachments }}</span></li>
+                <li><span class="sandbox-dots-label">Processing failures</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.failures }}</span></li>
+                <li><span class="sandbox-dots-label">Monitored folders</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ stats.monitored_folder_count }}</span></li>
+            </ul>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <ul class="sandbox-dots">
+                <li><span class="sandbox-dots-label">Analyzed</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.analyzed }}</span></li>
+                <li><span class="sandbox-dots-label">Awaiting analysis</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.awaiting_analysis }}</span></li>
+                <li><span class="sandbox-dots-label">In queue</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.pending }}</span></li>
+                <li><span class="sandbox-dots-label">AI failures</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.failed }}</span></li>
+                <li><span class="sandbox-dots-label">Human review</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.review_required }}</span></li>
+                <li><span class="sandbox-dots-label">High priority</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.high_priority }}</span></li>
+                <li><span class="sandbox-dots-label">Urgent</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.urgent }}</span></li>
+                <li><span class="sandbox-dots-label">Technician required</span><span class="sandbox-dots-leader"></span><span class="sandbox-dots-value">{{ ai_stats.technician_required }}</span></li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 11: Hero stacked (vertical) ── #}
+<div class="sandbox-layout" data-layout="11">
+    <section class="sandbox-section sandbox-two-col">
+        <div class="sandbox-hero-stack">
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-hero-stack-main">
+                <span class="sandbox-hero-value">{{ stats.total }}</span>
+                <span class="sandbox-hero-label">Total emails</span>
+            </div>
+            <div class="sandbox-hero-stack-strip">
+                <span><strong>{{ stats.unread }}</strong> unread</span>
+                <span><strong>{{ stats.today }}</strong> today</span>
+                <span><strong>{{ stats.this_week }}</strong> this week</span>
+                <span><strong>{{ stats.with_attachments }}</strong> attachments</span>
+                <span><strong>{{ stats.failures }}</strong> failures</span>
+                <span><strong>{{ stats.monitored_folder_count }}</strong> folders</span>
+            </div>
+        </div>
+        <div class="sandbox-hero-stack">
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-hero-stack-main">
+                <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-hero-label">Emails analyzed</span>
+            </div>
+            <div class="sandbox-hero-stack-strip">
+                <span><strong>{{ ai_stats.awaiting_analysis }}</strong> awaiting</span>
+                <span><strong>{{ ai_stats.pending }}</strong> in queue</span>
+                <span><strong>{{ ai_stats.failed }}</strong> failed</span>
+                <span><strong>{{ ai_stats.review_required }}</strong> review</span>
+                <span><strong>{{ ai_stats.high_priority }}</strong> high</span>
+                <span><strong>{{ ai_stats.urgent }}</strong> urgent</span>
+                <span><strong>{{ ai_stats.technician_required }}</strong> technician</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 12: Dual hero ── #}
+<div class="sandbox-layout" data-layout="12">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-dual-hero">
+            <div class="sandbox-dual-hero-item">
+                <span class="sandbox-hero-value">{{ stats.total }}</span>
+                <span class="sandbox-hero-label">Total</span>
+            </div>
+            <div class="sandbox-dual-hero-item sandbox-dual-hero-accent">
+                <span class="sandbox-hero-value">{{ stats.unread }}</span>
+                <span class="sandbox-hero-label">Unread</span>
+            </div>
+        </div>
+        <div class="sandbox-hero-secondary sandbox-hero-secondary-tight">
+            <span><strong>{{ stats.today }}</strong> today</span>
+            <span><strong>{{ stats.this_week }}</strong> this week</span>
+            <span><strong>{{ stats.with_attachments }}</strong> attachments</span>
+            <span><strong>{{ stats.failures }}</strong> failures</span>
+            <span><strong>{{ stats.monitored_folder_count }}</strong> folders</span>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-dual-hero">
+            <div class="sandbox-dual-hero-item">
+                <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-hero-label">Analyzed</span>
+            </div>
+            <div class="sandbox-dual-hero-item sandbox-dual-hero-accent">
+                <span class="sandbox-hero-value">{{ ai_stats.awaiting_analysis }}</span>
+                <span class="sandbox-hero-label">Awaiting</span>
+            </div>
+        </div>
+        <div class="sandbox-hero-secondary sandbox-hero-secondary-tight">
+            <span><strong>{{ ai_stats.pending }}</strong> in queue</span>
+            <span><strong>{{ ai_stats.failed }}</strong> failed</span>
+            <span><strong>{{ ai_stats.review_required }}</strong> review</span>
+            <span><strong>{{ ai_stats.high_priority }}</strong> high</span>
+            <span><strong>{{ ai_stats.urgent }}</strong> urgent</span>
+            <span><strong>{{ ai_stats.technician_required }}</strong> technician</span>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 13: Hero with accent bar (panel + 5-col grid) ── #}
+<div class="sandbox-layout" data-layout="13">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-accent-panel">
+                <div class="sandbox-hero-accent-main">
+                    <span class="sandbox-hero-value">{{ stats.total }}</span>
+                    <span class="sandbox-hero-label">Total emails</span>
+                </div>
+                <ul class="sandbox-accent-grid sandbox-accent-grid-5">
+                    <li><span class="sandbox-accent-grid-label">Unread</span><strong>{{ stats.unread }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Today</span><strong>{{ stats.today }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">This week</span><strong>{{ stats.this_week }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Attachments</span><strong>{{ stats.with_attachments }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Failures</span><strong>{{ stats.failures }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Folders</span><strong>{{ stats.monitored_folder_count }}</strong></li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-accent-panel sandbox-accent-panel-ai">
+                <div class="sandbox-hero-accent-main">
+                    <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                    <span class="sandbox-hero-label">Emails analyzed</span>
+                </div>
+                <ul class="sandbox-accent-grid sandbox-accent-grid-5">
+                    <li><span class="sandbox-accent-grid-label">Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">In queue</span><strong>{{ ai_stats.pending }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Failed</span><strong>{{ ai_stats.failed }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Review</span><strong>{{ ai_stats.review_required }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">High</span><strong>{{ ai_stats.high_priority }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Urgent</span><strong>{{ ai_stats.urgent }}</strong></li>
+                    <li><span class="sandbox-accent-grid-label">Technician</span><strong>{{ ai_stats.technician_required }}</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 14: Hero card (contained) ── #}
+<div class="sandbox-layout" data-layout="14">
+    <section class="sandbox-section sandbox-two-col">
+        <div class="sandbox-hero-card">
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-hero-card-body">
+                <div class="sandbox-hero-main">
+                    <span class="sandbox-hero-value">{{ stats.total }}</span>
+                    <span class="sandbox-hero-label">Total emails</span>
+                </div>
+                <div class="sandbox-hero-card-stats">
+                    <div><strong>{{ stats.unread }}</strong><span>Unread</span></div>
+                    <div><strong>{{ stats.today }}</strong><span>Today</span></div>
+                    <div><strong>{{ stats.this_week }}</strong><span>Week</span></div>
+                    <div><strong>{{ stats.with_attachments }}</strong><span>Attach</span></div>
+                    <div><strong>{{ stats.failures }}</strong><span>Failed</span></div>
+                    <div><strong>{{ stats.monitored_folder_count }}</strong><span>Folders</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="sandbox-hero-card">
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-hero-card-body">
+                <div class="sandbox-hero-main">
+                    <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                    <span class="sandbox-hero-label">Analyzed</span>
+                </div>
+                <div class="sandbox-hero-card-stats">
+                    <div><strong>{{ ai_stats.awaiting_analysis }}</strong><span>Awaiting</span></div>
+                    <div><strong>{{ ai_stats.pending }}</strong><span>Queue</span></div>
+                    <div><strong>{{ ai_stats.failed }}</strong><span>Failed</span></div>
+                    <div><strong>{{ ai_stats.review_required }}</strong><span>Review</span></div>
+                    <div><strong>{{ ai_stats.high_priority }}</strong><span>High</span></div>
+                    <div><strong>{{ ai_stats.urgent }}</strong><span>Urgent</span></div>
+                    <div><strong>{{ ai_stats.technician_required }}</strong><span>Tech</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 15: Hero + mini grid below ── #}
+<div class="sandbox-layout" data-layout="15">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-hero-grid-block">
+            <div class="sandbox-hero-grid-head">
+                <span class="sandbox-hero-value">{{ stats.total }}</span>
+                <span class="sandbox-hero-label">Total emails in system</span>
+            </div>
+            <div class="sandbox-hero-mini-grid sandbox-accent-grid-5">
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.unread }}</span><span class="sandbox-hero-mini-lbl">Unread</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.today }}</span><span class="sandbox-hero-mini-lbl">Today</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.this_week }}</span><span class="sandbox-hero-mini-lbl">This week</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.with_attachments }}</span><span class="sandbox-hero-mini-lbl">Attachments</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.failures }}</span><span class="sandbox-hero-mini-lbl">Failures</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ stats.monitored_folder_count }}</span><span class="sandbox-hero-mini-lbl">Folders</span></div>
+            </div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-hero-grid-block">
+            <div class="sandbox-hero-grid-head">
+                <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-hero-label">Emails analyzed by Claude</span>
+            </div>
+            <div class="sandbox-hero-mini-grid sandbox-accent-grid-5">
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.awaiting_analysis }}</span><span class="sandbox-hero-mini-lbl">Awaiting</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.pending }}</span><span class="sandbox-hero-mini-lbl">In queue</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.failed }}</span><span class="sandbox-hero-mini-lbl">Failed</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.review_required }}</span><span class="sandbox-hero-mini-lbl">Review</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.high_priority }}</span><span class="sandbox-hero-mini-lbl">High</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.urgent }}</span><span class="sandbox-hero-mini-lbl">Urgent</span></div>
+                <div class="sandbox-hero-mini-cell"><span class="sandbox-hero-mini-val">{{ ai_stats.technician_required }}</span><span class="sandbox-hero-mini-lbl">Technician</span></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 16: Accent panel (full-width blocks, hero + 5-col) ── #}
+<div class="sandbox-layout" data-layout="16">
+    <section class="sandbox-section">
+        <div class="sandbox-accent-panel sandbox-accent-panel-wide">
+            <div class="sandbox-accent-panel-head">
+                <span class="sandbox-accent-panel-tag">General</span>
+                <div class="sandbox-hero-accent-main">
+                    <span class="sandbox-hero-value">{{ stats.total }}</span>
+                    <span class="sandbox-hero-label">Total emails</span>
+                </div>
+            </div>
+            <ul class="sandbox-accent-grid sandbox-accent-grid-5">
+                <li><span class="sandbox-accent-grid-label">Unread</span><strong>{{ stats.unread }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Today</span><strong>{{ stats.today }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">This week</span><strong>{{ stats.this_week }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Attachments</span><strong>{{ stats.with_attachments }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Failures</span><strong>{{ stats.failures }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Folders</span><strong>{{ stats.monitored_folder_count }}</strong></li>
+            </ul>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <div class="sandbox-accent-panel sandbox-accent-panel-wide sandbox-accent-panel-ai">
+            <div class="sandbox-accent-panel-head">
+                <span class="sandbox-accent-panel-tag">AI Analysis</span>
+                <div class="sandbox-hero-accent-main">
+                    <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                    <span class="sandbox-hero-label">Emails analyzed</span>
+                </div>
+            </div>
+            <ul class="sandbox-accent-grid sandbox-accent-grid-5">
+                <li><span class="sandbox-accent-grid-label">Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">In queue</span><strong>{{ ai_stats.pending }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Failed</span><strong>{{ ai_stats.failed }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Review</span><strong>{{ ai_stats.review_required }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">High</span><strong>{{ ai_stats.high_priority }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Urgent</span><strong>{{ ai_stats.urgent }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Technician</span><strong>{{ ai_stats.technician_required }}</strong></li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 17: Accent side hero (hero column + 5-col grid) ── #}
+<div class="sandbox-layout" data-layout="17">
+    <section class="sandbox-section sandbox-two-col">
+        <div class="sandbox-accent-side">
+            <div class="sandbox-accent-side-hero sandbox-accent-panel">
+                <span class="sandbox-hero-value">{{ stats.total }}</span>
+                <span class="sandbox-hero-label">Total emails</span>
+            </div>
+            <ul class="sandbox-accent-grid sandbox-accent-grid-5 sandbox-accent-side-grid">
+                <li><span class="sandbox-accent-grid-label">Unread</span><strong>{{ stats.unread }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Today</span><strong>{{ stats.today }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Week</span><strong>{{ stats.this_week }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Attach</span><strong>{{ stats.with_attachments }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Failed</span><strong>{{ stats.failures }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Folders</span><strong>{{ stats.monitored_folder_count }}</strong></li>
+            </ul>
+        </div>
+        <div class="sandbox-accent-side">
+            <div class="sandbox-accent-side-hero sandbox-accent-panel sandbox-accent-panel-ai">
+                <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-hero-label">Analyzed</span>
+            </div>
+            <ul class="sandbox-accent-grid sandbox-accent-grid-5 sandbox-accent-side-grid">
+                <li><span class="sandbox-accent-grid-label">Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Queue</span><strong>{{ ai_stats.pending }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Failed</span><strong>{{ ai_stats.failed }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Review</span><strong>{{ ai_stats.review_required }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">High</span><strong>{{ ai_stats.high_priority }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Urgent</span><strong>{{ ai_stats.urgent }}</strong></li>
+                <li><span class="sandbox-accent-grid-label">Tech</span><strong>{{ ai_stats.technician_required }}</strong></li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 18: Accent stat tiles (hero + tile grid) ── #}
+<div class="sandbox-layout" data-layout="18">
+    <section class="sandbox-section sandbox-two-col">
+        <div>
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-accent-tiles-wrap sandbox-accent-panel">
+                <div class="sandbox-accent-tiles-hero">
+                    <span class="sandbox-hero-value">{{ stats.total }}</span>
+                    <span class="sandbox-hero-label">Total emails</span>
+                </div>
+                <div class="sandbox-accent-tiles sandbox-accent-grid-5">
+                    <div class="sandbox-accent-tile"><strong>{{ stats.unread }}</strong><span>Unread</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ stats.today }}</strong><span>Today</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ stats.this_week }}</strong><span>Week</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ stats.with_attachments }}</strong><span>Attach</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ stats.failures }}</strong><span>Failed</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ stats.monitored_folder_count }}</strong><span>Folders</span></div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-accent-tiles-wrap sandbox-accent-panel sandbox-accent-panel-ai">
+                <div class="sandbox-accent-tiles-hero">
+                    <span class="sandbox-hero-value">{{ ai_stats.analyzed }}</span>
+                    <span class="sandbox-hero-label">Analyzed</span>
+                </div>
+                <div class="sandbox-accent-tiles sandbox-accent-grid-5">
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.awaiting_analysis }}</strong><span>Awaiting</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.pending }}</strong><span>Queue</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.failed }}</strong><span>Failed</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.review_required }}</strong><span>Review</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.high_priority }}</strong><span>High</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.urgent }}</strong><span>Urgent</span></div>
+                    <div class="sandbox-accent-tile"><strong>{{ ai_stats.technician_required }}</strong><span>Tech</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% set gen_total = stats.total if stats.total else 1 %}
+{% set unread_pct = ((stats.unread / gen_total) * 100) | round %}
+{% set attach_pct = ((stats.with_attachments / gen_total) * 100) | round %}
+{% set fail_pct = ((stats.failures / gen_total) * 100) | round %}
+{% set today_pct = ((stats.today / gen_total) * 100) | round %}
+{% set week_pct = ((stats.this_week / gen_total) * 100) | round %}
+{% set ai_base = (ai_stats.analyzed + ai_stats.awaiting_analysis + ai_stats.pending + ai_stats.failed) if (ai_stats.analyzed + ai_stats.awaiting_analysis + ai_stats.pending + ai_stats.failed) else 1 %}
+{% set analyzed_pct = ((ai_stats.analyzed / ai_base) * 100) | round %}
+{% set review_pct = ((ai_stats.review_required / ai_base) * 100) | round %}
+{% set failed_ai_pct = ((ai_stats.failed / ai_base) * 100) | round %}
+{% set urgent_pct = ((ai_stats.urgent / ai_base) * 100) | round %}
+{% set tech_pct = ((ai_stats.technician_required / ai_base) * 100) | round %}
+
+{# ── Layout 19: Scoreboard ── #}
+<div class="sandbox-layout" data-layout="19">
+    <section class="sandbox-section">
+        <div class="sandbox-scoreboard">
+            <div class="sandbox-scoreboard-league">General</div>
+            <div class="sandbox-scoreboard-digits">
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.total }}</span><span>Total</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.unread }}</span><span>Unread</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.today }}</span><span>Today</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.this_week }}</span><span>Week</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.with_attachments }}</span><span>Attach</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.failures }}</span><span>Failed</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ stats.monitored_folder_count }}</span><span>Folders</span></div>
+            </div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <div class="sandbox-scoreboard sandbox-scoreboard-ai">
+            <div class="sandbox-scoreboard-league">AI Analysis</div>
+            <div class="sandbox-scoreboard-digits">
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.analyzed }}</span><span>Analyzed</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.awaiting_analysis }}</span><span>Awaiting</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.pending }}</span><span>Queue</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.failed }}</span><span>Failed</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.review_required }}</span><span>Review</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.high_priority }}</span><span>High</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.urgent }}</span><span>Urgent</span></div>
+                <div class="sandbox-scoreboard-cell"><span class="sandbox-scoreboard-num">{{ ai_stats.technician_required }}</span><span>Tech</span></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 20: Ring gauges ── #}
+<div class="sandbox-layout" data-layout="20">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-rings">
+            <div class="sandbox-ring" style="--pct: {{ unread_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ stats.unread }}</strong></span>
+                <span class="sandbox-ring-caption">Unread of total</span>
+            </div>
+            <div class="sandbox-ring" style="--pct: {{ today_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ stats.today }}</strong></span>
+                <span class="sandbox-ring-caption">Today</span>
+            </div>
+            <div class="sandbox-ring" style="--pct: {{ week_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ stats.this_week }}</strong></span>
+                <span class="sandbox-ring-caption">This week</span>
+            </div>
+            <div class="sandbox-ring" style="--pct: {{ attach_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ stats.with_attachments }}</strong></span>
+                <span class="sandbox-ring-caption">Attachments</span>
+            </div>
+            <div class="sandbox-ring sandbox-ring-warn" style="--pct: {{ fail_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ stats.failures }}</strong></span>
+                <span class="sandbox-ring-caption">Failures</span>
+            </div>
+        </div>
+        <p class="sandbox-ring-note">{{ stats.total }} total emails &middot; {{ stats.monitored_folder_count }} folders</p>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-rings">
+            <div class="sandbox-ring sandbox-ring-ai" style="--pct: {{ analyzed_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ ai_stats.analyzed }}</strong></span>
+                <span class="sandbox-ring-caption">Analyzed</span>
+            </div>
+            <div class="sandbox-ring sandbox-ring-ai" style="--pct: {{ review_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ ai_stats.review_required }}</strong></span>
+                <span class="sandbox-ring-caption">Review</span>
+            </div>
+            <div class="sandbox-ring sandbox-ring-warn" style="--pct: {{ failed_ai_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ ai_stats.failed }}</strong></span>
+                <span class="sandbox-ring-caption">Failed</span>
+            </div>
+            <div class="sandbox-ring sandbox-ring-ai" style="--pct: {{ urgent_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ ai_stats.urgent }}</strong></span>
+                <span class="sandbox-ring-caption">Urgent</span>
+            </div>
+            <div class="sandbox-ring sandbox-ring-ai" style="--pct: {{ tech_pct }}">
+                <span class="sandbox-ring-hole"><strong>{{ ai_stats.technician_required }}</strong></span>
+                <span class="sandbox-ring-caption">Technician</span>
+            </div>
+        </div>
+        <p class="sandbox-ring-note">{{ ai_stats.awaiting_analysis }} awaiting &middot; {{ ai_stats.pending }} in queue &middot; {{ ai_stats.high_priority }} high</p>
+    </section>
+</div>
+
+{# ── Layout 21: Bento mosaic ── #}
+<div class="sandbox-layout" data-layout="21">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-bento">
+            <div class="sandbox-bento-lg">
+                <span class="sandbox-bento-val">{{ stats.total }}</span>
+                <span class="sandbox-bento-lbl">Total emails</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ stats.unread }}</span>
+                <span class="sandbox-bento-lbl">Unread</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ stats.today }}</span>
+                <span class="sandbox-bento-lbl">Today</span>
+            </div>
+            <div class="sandbox-bento-wide">
+                <span class="sandbox-bento-val">{{ stats.this_week }}</span>
+                <span class="sandbox-bento-lbl">This week</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ stats.with_attachments }}</span>
+                <span class="sandbox-bento-lbl">Attachments</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ stats.failures }}</span>
+                <span class="sandbox-bento-lbl">Failures</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ stats.monitored_folder_count }}</span>
+                <span class="sandbox-bento-lbl">Folders</span>
+            </div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-bento sandbox-bento-ai">
+            <div class="sandbox-bento-lg">
+                <span class="sandbox-bento-val">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-bento-lbl">Analyzed</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.awaiting_analysis }}</span>
+                <span class="sandbox-bento-lbl">Awaiting</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.pending }}</span>
+                <span class="sandbox-bento-lbl">Queue</span>
+            </div>
+            <div class="sandbox-bento-wide">
+                <span class="sandbox-bento-val">{{ ai_stats.review_required }}</span>
+                <span class="sandbox-bento-lbl">Human review</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.failed }}</span>
+                <span class="sandbox-bento-lbl">Failed</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.high_priority }}</span>
+                <span class="sandbox-bento-lbl">High</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.urgent }}</span>
+                <span class="sandbox-bento-lbl">Urgent</span>
+            </div>
+            <div class="sandbox-bento-sm">
+                <span class="sandbox-bento-val">{{ ai_stats.technician_required }}</span>
+                <span class="sandbox-bento-lbl">Tech</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 22: Terminal ── #}
+<div class="sandbox-layout" data-layout="22">
+    <section class="sandbox-section sandbox-two-col">
+        <pre class="sandbox-term">STATUS  general
+────────────────────────
+total      {{ stats.total }}
+unread     {{ stats.unread }}
+today      {{ stats.today }}
+this_week  {{ stats.this_week }}
+attach     {{ stats.with_attachments }}
+failures   {{ stats.failures }}
+folders    {{ stats.monitored_folder_count }}
+
+ok.</pre>
+        <pre class="sandbox-term sandbox-term-ai">STATUS  ai_analysis
+────────────────────────
+analyzed   {{ ai_stats.analyzed }}
+awaiting   {{ ai_stats.awaiting_analysis }}
+queue      {{ ai_stats.pending }}
+failed     {{ ai_stats.failed }}
+review     {{ ai_stats.review_required }}
+high       {{ ai_stats.high_priority }}
+urgent     {{ ai_stats.urgent }}
+tech       {{ ai_stats.technician_required }}
+
+ok.</pre>
+    </section>
+</div>
+
+{# ── Layout 23: Watermark type ── #}
+<div class="sandbox-layout" data-layout="23">
+    <section class="sandbox-section">
+        <div class="sandbox-watermark">
+            <span class="sandbox-watermark-bg" aria-hidden="true">{{ stats.total }}</span>
+            <div class="sandbox-watermark-fg">
+                <p class="sandbox-watermark-kicker">General</p>
+                <p class="sandbox-watermark-lead">{{ stats.unread }} unread of {{ stats.total }} emails</p>
+                <p class="sandbox-watermark-meta">
+                    {{ stats.today }} today &middot; {{ stats.this_week }} this week &middot;
+                    {{ stats.with_attachments }} attachments &middot; {{ stats.failures }} failures &middot;
+                    {{ stats.monitored_folder_count }} folders
+                </p>
+            </div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <div class="sandbox-watermark sandbox-watermark-ai">
+            <span class="sandbox-watermark-bg" aria-hidden="true">{{ ai_stats.analyzed }}</span>
+            <div class="sandbox-watermark-fg">
+                <p class="sandbox-watermark-kicker">AI Analysis</p>
+                <p class="sandbox-watermark-lead">{{ ai_stats.analyzed }} analyzed &middot; {{ ai_stats.review_required }} need review</p>
+                <p class="sandbox-watermark-meta">
+                    {{ ai_stats.awaiting_analysis }} awaiting &middot; {{ ai_stats.pending }} queue &middot;
+                    {{ ai_stats.failed }} failed &middot; {{ ai_stats.high_priority }} high &middot;
+                    {{ ai_stats.urgent }} urgent &middot; {{ ai_stats.technician_required }} technician
+                </p>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 24: Bento ribbons ── #}
+<div class="sandbox-layout" data-layout="24">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-bento-ribbons">
+            <div class="sandbox-bento-ribbon-main">
+                <span class="sandbox-bento-val">{{ stats.total }}</span>
+                <span class="sandbox-bento-lbl">Total emails</span>
+            </div>
+            <div class="sandbox-bento-ribbon"><span>Unread</span><strong>{{ stats.unread }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Today</span><strong>{{ stats.today }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>This week</span><strong>{{ stats.this_week }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Attachments</span><strong>{{ stats.with_attachments }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Failures</span><strong>{{ stats.failures }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Folders</span><strong>{{ stats.monitored_folder_count }}</strong></div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-bento-ribbons sandbox-bento-ribbons-ai">
+            <div class="sandbox-bento-ribbon-main">
+                <span class="sandbox-bento-val">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-bento-lbl">Analyzed</span>
+            </div>
+            <div class="sandbox-bento-ribbon"><span>Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Queue</span><strong>{{ ai_stats.pending }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Failed</span><strong>{{ ai_stats.failed }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Review</span><strong>{{ ai_stats.review_required }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>High</span><strong>{{ ai_stats.high_priority }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Urgent</span><strong>{{ ai_stats.urgent }}</strong></div>
+            <div class="sandbox-bento-ribbon"><span>Tech</span><strong>{{ ai_stats.technician_required }}</strong></div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 25: Bento split frame ── #}
+<div class="sandbox-layout" data-layout="25">
+    <section class="sandbox-section sandbox-two-col">
+        <div class="sandbox-bento-frame">
+            <div class="sandbox-bento-frame-main">
+                <span class="sandbox-bento-val">{{ stats.total }}</span>
+                <span class="sandbox-bento-lbl">General total</span>
+            </div>
+            <div class="sandbox-bento-frame-grid">
+                <div><span>Unread</span><strong>{{ stats.unread }}</strong></div>
+                <div><span>Today</span><strong>{{ stats.today }}</strong></div>
+                <div><span>Week</span><strong>{{ stats.this_week }}</strong></div>
+                <div><span>Attach</span><strong>{{ stats.with_attachments }}</strong></div>
+                <div><span>Failed</span><strong>{{ stats.failures }}</strong></div>
+                <div><span>Folders</span><strong>{{ stats.monitored_folder_count }}</strong></div>
+            </div>
+        </div>
+        <div class="sandbox-bento-frame sandbox-bento-frame-ai">
+            <div class="sandbox-bento-frame-main">
+                <span class="sandbox-bento-val">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-bento-lbl">AI analyzed</span>
+            </div>
+            <div class="sandbox-bento-frame-grid">
+                <div><span>Await</span><strong>{{ ai_stats.awaiting_analysis }}</strong></div>
+                <div><span>Queue</span><strong>{{ ai_stats.pending }}</strong></div>
+                <div><span>Failed</span><strong>{{ ai_stats.failed }}</strong></div>
+                <div><span>Review</span><strong>{{ ai_stats.review_required }}</strong></div>
+                <div><span>High</span><strong>{{ ai_stats.high_priority }}</strong></div>
+                <div><span>Urgent</span><strong>{{ ai_stats.urgent }}</strong></div>
+                <div><span>Tech</span><strong>{{ ai_stats.technician_required }}</strong></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 26: Mosaic strips ── #}
+<div class="sandbox-layout" data-layout="26">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General</h3>
+        <div class="sandbox-mosaic-strips">
+            <div class="sandbox-mosaic-strip sandbox-mosaic-strip-main"><span>Total</span><strong>{{ stats.total }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Unread</span><strong>{{ stats.unread }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Today</span><strong>{{ stats.today }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Week</span><strong>{{ stats.this_week }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Attach</span><strong>{{ stats.with_attachments }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Failed</span><strong>{{ stats.failures }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Folders</span><strong>{{ stats.monitored_folder_count }}</strong></div>
+        </div>
+    </section>
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">AI Analysis</h3>
+        <div class="sandbox-mosaic-strips sandbox-mosaic-strips-ai">
+            <div class="sandbox-mosaic-strip sandbox-mosaic-strip-main"><span>Analyzed</span><strong>{{ ai_stats.analyzed }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Queue</span><strong>{{ ai_stats.pending }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Failed</span><strong>{{ ai_stats.failed }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Review</span><strong>{{ ai_stats.review_required }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>High</span><strong>{{ ai_stats.high_priority }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Urgent</span><strong>{{ ai_stats.urgent }}</strong></div>
+            <div class="sandbox-mosaic-strip"><span>Tech</span><strong>{{ ai_stats.technician_required }}</strong></div>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 27: Bento stackboard ── #}
+<div class="sandbox-layout" data-layout="27">
+    <section class="sandbox-section sandbox-two-col">
+        <div class="sandbox-stackboard">
+            <h3 class="sandbox-section-title">General</h3>
+            <div class="sandbox-stackboard-head">
+                <span class="sandbox-bento-val">{{ stats.total }}</span>
+                <span class="sandbox-bento-lbl">Total emails</span>
+            </div>
+            <ul class="sandbox-stackboard-list">
+                <li><span>Unread</span><strong>{{ stats.unread }}</strong></li>
+                <li><span>Today</span><strong>{{ stats.today }}</strong></li>
+                <li><span>This week</span><strong>{{ stats.this_week }}</strong></li>
+                <li><span>Attachments</span><strong>{{ stats.with_attachments }}</strong></li>
+                <li><span>Failures</span><strong>{{ stats.failures }}</strong></li>
+                <li><span>Folders</span><strong>{{ stats.monitored_folder_count }}</strong></li>
+            </ul>
+        </div>
+        <div class="sandbox-stackboard sandbox-stackboard-ai">
+            <h3 class="sandbox-section-title">AI Analysis</h3>
+            <div class="sandbox-stackboard-head">
+                <span class="sandbox-bento-val">{{ ai_stats.analyzed }}</span>
+                <span class="sandbox-bento-lbl">Analyzed</span>
+            </div>
+            <ul class="sandbox-stackboard-list">
+                <li><span>Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></li>
+                <li><span>Queue</span><strong>{{ ai_stats.pending }}</strong></li>
+                <li><span>Failed</span><strong>{{ ai_stats.failed }}</strong></li>
+                <li><span>Review</span><strong>{{ ai_stats.review_required }}</strong></li>
+                <li><span>High</span><strong>{{ ai_stats.high_priority }}</strong></li>
+                <li><span>Urgent</span><strong>{{ ai_stats.urgent }}</strong></li>
+                <li><span>Tech</span><strong>{{ ai_stats.technician_required }}</strong></li>
+            </ul>
+        </div>
+    </section>
+</div>
+
+{# ── Layout 28: Hybrid matrix ── #}
+<div class="sandbox-layout" data-layout="28">
+    <section class="sandbox-section">
+        <h3 class="sandbox-section-title">General + AI Matrix</h3>
+        <div class="sandbox-hybrid-matrix">
+            <div class="sandbox-hybrid-tile sandbox-hybrid-primary"><span>Total</span><strong>{{ stats.total }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Unread</span><strong>{{ stats.unread }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Week</span><strong>{{ stats.this_week }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Attach</span><strong>{{ stats.with_attachments }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Folders</span><strong>{{ stats.monitored_folder_count }}</strong></div>
+            <div class="sandbox-hybrid-tile sandbox-hybrid-primary-ai"><span>Analyzed</span><strong>{{ ai_stats.analyzed }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Awaiting</span><strong>{{ ai_stats.awaiting_analysis }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Queue</span><strong>{{ ai_stats.pending }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Review</span><strong>{{ ai_stats.review_required }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>High</span><strong>{{ ai_stats.high_priority }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Urgent</span><strong>{{ ai_stats.urgent }}</strong></div>
+            <div class="sandbox-hybrid-tile"><span>Tech</span><strong>{{ ai_stats.technician_required }}</strong></div>
+        </div>
+    </section>
+</div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/sandbox.js"></script>
+{% endblock %}

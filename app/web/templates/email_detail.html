@@ -1,0 +1,574 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header page-header-email-detail">
+    <div class="page-header-copy">
+        <h2>{{ email.subject or "(no subject)" }}</h2>
+        <p class="subtitle">
+            From {{ email.sender_name or email.sender_email or "Unknown" }}
+            {% if email.received_time %}&mdash; {{ email.received_time | human_datetime }}{% endif %}
+        </p>
+    </div>
+    <div class="actions page-header-actions">
+        <button id="toggle-read-btn" class="btn btn-secondary" data-email-id="{{ email.email_id }}" data-is-read="{{ 'true' if email.is_read else 'false' }}">
+            Mark as {% if email.is_read %}Unread{% else %}Read{% endif %}
+        </button>
+        <a href="/emails" class="btn btn-secondary">Back to List</a>
+    </div>
+</section>
+
+<div class="email-detail-top-grid">
+    <section class="panel email-details-panel">
+        <div class="panel-header">
+            <h3>Email Details</h3>
+        </div>
+
+        <dl class="detail-grid">
+            <dt>Sender</dt>
+            <dd>{{ email.sender_name or "—" }}</dd>
+            <dt>Sender Email</dt>
+            <dd>{{ email.sender_email or "—" }}</dd>
+            <dt>Recipient</dt>
+            <dd>{{ email.recipient or "—" }}</dd>
+            <dt>CC</dt>
+            <dd>{{ email.cc or "—" }}</dd>
+            <dt>Mailbox</dt>
+            <dd>{{ email.mailbox }}</dd>
+            <dt>Folder</dt>
+            <dd>{{ email.folder }}</dd>
+            <dt>Received</dt>
+            <dd>{{ email.received_time | human_datetime }}</dd>
+            <dt>Read Status</dt>
+            <dd id="read-status-label">{{ "Read" if email.is_read else "Unread" }}</dd>
+            <dt>Importance</dt>
+            <dd>{{ email.importance or "—" }}</dd>
+            <dt>Processing Status</dt>
+            <dd><span class="badge badge-{{ email.processing_status }}">{{ email.processing_status }}</span></dd>
+            {% if email.error_message %}
+            <dt>Error</dt>
+            <dd class="error-text">{{ email.error_message }}</dd>
+            {% endif %}
+        </dl>
+    </section>
+
+    <section class="panel conversation-panel">
+        <div class="panel-header">
+            <h3>Conversation</h3>
+            {% if conversation_messages %}
+            <span class="meta-pill"><strong>{{ conversation_messages | length }}</strong> message{% if conversation_messages | length != 1 %}s{% endif %}</span>
+            {% endif %}
+        </div>
+        <div class="conversation-panel-body">
+            {% if not email.conversation_id %}
+            <p class="note">No conversation id — only this message.</p>
+            {% elif not conversation_messages %}
+            <p class="note">No other messages found for this conversation yet.</p>
+            {% else %}
+            <ul class="conversation-timeline">
+                {% for msg in conversation_messages %}
+                <li class="conversation-timeline-item{% if msg.is_current %} is-current{% endif %}">
+                    <div class="conversation-timeline-when">{{ msg.received_time | human_datetime }}</div>
+                    <div class="conversation-timeline-body">
+                        <div class="conversation-timeline-sender">
+                            <span class="conversation-timeline-sender-name">{{ msg.sender_name or msg.sender_email or "Unknown" }}</span>
+                            {% if msg.is_current %}<span class="conversation-current-badge">Current</span>{% endif %}
+                        </div>
+                        <div class="conversation-timeline-subject">
+                            {% if msg.is_current %}
+                            {{ msg.subject or "(no subject)" }}
+                            {% else %}
+                            <a href="/emails/{{ msg.email_id }}">{{ msg.subject or "(no subject)" }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+{# ── NetSuite case linkage ── #}
+<section class="panel" id="netsuite-case-section">
+    <div class="panel-header">
+        <h3>NetSuite case</h3>
+        <div class="actions">
+            {% if analysis and (analysis.needs_human_review or analysis.processing_status == 'review_required' or not analysis.ready_for_netsuite) %}
+            <a class="btn btn-primary" href="/emails/{{ email.email_id }}/resolve">Resolve</a>
+            {% endif %}
+            {% if case_link and case_link.status == 'failed' %}
+            <button type="button" class="btn" id="ns-retry-create">Retry create</button>
+            {% endif %}
+        </div>
+    </div>
+    {% if case_link %}
+    <dl class="detail-grid">
+        <dt>Status</dt><dd>{{ case_link.status }}</dd>
+        <dt>Case number</dt><dd><strong>{{ case_link.netsuite_case_number or '—' }}</strong></dd>
+        <dt>Internal ID</dt><dd>{{ case_link.netsuite_internal_id or '—' }}</dd>
+        <dt>Reply</dt><dd>{{ case_link.reply_status }}{% if case_link.reply_error %} — {{ case_link.reply_error }}{% endif %}</dd>
+        <dt>Conversation</dt><dd class="mono">{{ case_link.conversation_id or email.conversation_id or '—' }}</dd>
+        {% if case_link.last_error %}
+        <dt>Last error</dt><dd class="error-text">{{ case_link.last_error }}</dd>
+        {% endif %}
+    </dl>
+    {% else %}
+    <p class="muted">No NetSuite case linked yet. Use Resolve when AI needs human input, or approve when ready.</p>
+    {% endif %}
+</section>
+
+{# ── AI Analysis Panel ── #}
+<section class="panel panel-ai" id="ai-analysis-section">
+    <div class="panel-header">
+        <h3>&#129302; AI Analysis <span class="ai-label">Claude-powered</span></h3>
+        <div class="actions">
+            {% if not analysis or analysis.processing_status in ('failed', 'cancelled') %}
+            <button class="btn btn-primary" id="analyze-btn" data-email-id="{{ email.email_id }}">
+                {% if analysis and analysis.processing_status == 'failed' %}Retry Analysis{% elif analysis and analysis.processing_status == 'cancelled' %}Analyze with Claude{% else %}Analyze with Claude{% endif %}
+            </button>
+            {% elif analysis.processing_status in ('pending', 'processing') %}
+            <button class="btn btn-cancel" id="cancel-analysis-btn" data-email-id="{{ email.email_id }}">Cancel</button>
+            <button class="btn btn-secondary" id="refresh-analysis-btn">&#8635; Refresh</button>
+            {% else %}
+            <button class="btn btn-secondary" id="reanalyze-btn" data-email-id="{{ email.email_id }}">Re-analyze</button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not analysis %}
+    <div class="ai-empty-state">
+        <p>This email has not been analyzed by AI yet.</p>
+        <p class="note">Click <strong>Analyze with Claude</strong> to extract structured service-ticket information.</p>
+    </div>
+    {% elif analysis.processing_status in ('pending', 'processing') %}
+    <div class="ai-processing-state">
+        <div class="ai-status-badge ai-status-{{ analysis.processing_status }}">
+            &#9203; {{ analysis.processing_status | title }}
+        </div>
+        <p>AI analysis is in progress. This page will auto-refresh.</p>
+    </div>
+    {% elif analysis.processing_status == 'failed' %}
+    <div class="ai-error-state">
+        <div class="ai-status-badge ai-status-failed">&#10060; Analysis Failed</div>
+        {% if analysis.error_message %}
+        <p class="error-text">{{ analysis.error_message }}</p>
+        {% endif %}
+        <p class="note">Retry count: {{ analysis.retry_count }}</p>
+    </div>
+    {% elif analysis.processing_status == 'cancelled' %}
+    <div class="ai-error-state">
+        <div class="ai-status-badge ai-status-cancelled">&#10060; Analysis Cancelled</div>
+        {% if analysis.error_message %}
+        <p class="note">{{ analysis.error_message }}</p>
+        {% endif %}
+        <p class="note">You can start a new analysis when ready.</p>
+    </div>
+    {% else %}
+    {# Completed or review_required #}
+    <div class="ai-result">
+
+        {% if analysis.needs_human_review %}
+        <div class="human-review-banner">
+            &#9888; <strong>Human Review Required</strong> &mdash;
+            Confidence is {% if analysis.confidence %}{{ "%.0f"|format(analysis.confidence * 100) }}%{% else %}unknown{% endif %}.
+            Please verify the AI-extracted information below.
+        </div>
+        {% endif %}
+
+        <div class="ai-meta">
+            <span class="ai-status-badge ai-status-{{ analysis.processing_status }}">
+                {% if analysis.processing_status == 'completed' %}&#10003; Completed{% elif analysis.processing_status == 'review_required' %}&#9888; Needs approval{% else %}&#9888; Review Required{% endif %}
+            </span>
+            {% if analysis.confidence is not none %}
+            <span class="ai-confidence {% if analysis.confidence >= 0.8 %}conf-high{% elif analysis.confidence >= 0.5 %}conf-medium{% else %}conf-low{% endif %}">
+                Confidence: {{ "%.0f"|format(analysis.confidence * 100) }}%
+            </span>
+            {% endif %}
+            <span class="ai-model-tag">{{ analysis.model or "unknown model" }} &bull; prompt v{{ analysis.prompt_version or "?" }}</span>
+            <span class="ai-timestamp">Analyzed: {{ analysis.updated_at | human_datetime }}</span>
+        </div>
+
+        <form id="ai-review-form" class="ai-review-form is-view">
+            <dl class="detail-grid ai-detail-grid">
+                <dt>Summary</dt>
+                <dd><textarea name="summary" rows="1" disabled>{{ analysis.summary or "" }}</textarea></dd>
+
+                <dt>Priority</dt>
+                <dd>
+                    <select name="priority" disabled>
+                        <option value="" {% if not analysis.priority %}selected{% endif %}>—</option>
+                        {% for level in ["low", "normal", "high", "urgent", "unknown"] %}
+                        <option value="{{ level }}" {% if analysis.priority == level %}selected{% endif %}>{{ level | title }}</option>
+                        {% endfor %}
+                    </select>
+                </dd>
+
+                <dt>Technician Required</dt>
+                <dd>
+                    <select name="technician_required" disabled>
+                        <option value="" {% if analysis.technician_required is none %}selected{% endif %}>Unknown</option>
+                        <option value="true" {% if analysis.technician_required is true %}selected{% endif %}>Yes</option>
+                        <option value="false" {% if analysis.technician_required is false %}selected{% endif %}>No</option>
+                    </select>
+                </dd>
+
+                <dt>Customer</dt>
+                <dd><input type="text" name="customer" value="{{ analysis.customer or "" }}" disabled></dd>
+
+                <dt>Customer Email</dt>
+                <dd><input type="text" name="customer_email" value="{{ analysis.customer_email or "" }}" disabled></dd>
+
+                <dt>Issue Description</dt>
+                <dd><textarea name="issue_description" rows="1" disabled>{{ analysis.issue_description or "" }}</textarea></dd>
+
+                <dt>Tasks Already Performed</dt>
+                <dd><textarea name="tasks_already_performed" rows="1" placeholder="Steps already taken…" disabled>{{ analysis.tasks_already_performed or "" }}</textarea></dd>
+
+                <dt>Required Action</dt>
+                <dd><textarea name="required_action" rows="1" disabled>{{ analysis.required_action or "" }}</textarea></dd>
+
+                <dt>Category</dt>
+                <dd><input type="text" name="category" value="{{ analysis.category or "" }}" disabled></dd>
+
+                <dt>Case Type</dt>
+                <dd><input type="text" name="case_type" value="{{ analysis.case_type or "" }}" disabled></dd>
+
+                <dt>Location</dt>
+                <dd><input type="text" name="location" value="{{ analysis.location or "" }}" disabled></dd>
+
+                <dt>Contact Name</dt>
+                <dd><input type="text" name="contact_name" value="{{ analysis.contact_name or "" }}" disabled></dd>
+
+                <dt>Contact Phone</dt>
+                <dd><input type="text" name="contact_phone" value="{{ analysis.contact_phone or "" }}" disabled></dd>
+
+                <dt>Requested Date</dt>
+                <dd><input type="text" name="requested_date" value="{{ analysis.requested_date or "" }}" disabled></dd>
+
+                <dt>Requested Time</dt>
+                <dd><input type="text" name="requested_time" value="{{ analysis.requested_time or "" }}" disabled></dd>
+            </dl>
+
+            <div class="ai-review-actions">
+                <button type="button" class="btn btn-secondary" id="edit-analysis-btn">Edit</button>
+                <button type="button" class="btn btn-primary" id="save-analysis-btn" hidden>Save</button>
+                <button type="button" class="btn btn-secondary" id="cancel-edit-analysis-btn" hidden>Cancel</button>
+                {% if analysis.needs_human_review or analysis.processing_status == 'review_required' %}
+                <button type="button" class="btn btn-primary" id="approve-analysis-btn">Approve</button>
+                {% endif %}
+                <span id="analysis-save-status" class="settings-status"></span>
+            </div>
+        </form>
+
+        <div class="ai-usage-info">
+            {% if analysis.input_tokens or analysis.output_tokens %}
+            Tokens: {{ analysis.input_tokens or 0 }} in / {{ analysis.output_tokens or 0 }} out
+            {% endif %}
+            {% if analysis.error_message %}
+            <span class="note">&bull; Warnings: {{ analysis.error_message }}</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h3>Email Body</h3>
+    {% if email.display_mode == "html" and email.body_html %}
+    <div class="email-body html-body">{{ email.body_html | safe }}</div>
+    {% elif email.body_text %}
+    <pre class="email-body text-body">{{ email.body_text }}</pre>
+    {% else %}
+    <p class="empty-state">No body content available.</p>
+    {% endif %}
+</section>
+
+{% if email.has_attachments %}
+<section class="panel">
+    <h3>Attachments ({{ email.attachment_count }})</h3>
+    <ul class="attachment-list">
+        {% for name in email.attachment_names %}
+        <li>{{ name }}</li>
+        {% endfor %}
+    </ul>
+    <p class="note">Attachment files are not stored locally. Only metadata is available.</p>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    var emailId = "{{ email.email_id }}";
+
+    // Analyze / Retry button
+    var analyzeBtn = document.getElementById('analyze-btn');
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', function() {
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = 'Queuing…';
+            fetch('/api/emails/' + emailId + '/analyze', { method: 'POST' })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    analyzeBtn.textContent = data.message || 'Queued!';
+                    setTimeout(function() { window.location.reload(); }, 1500);
+                })
+                .catch(function() {
+                    analyzeBtn.textContent = 'Error – try again';
+                    analyzeBtn.disabled = false;
+                });
+        });
+    }
+
+    // Re-analyze button
+    var reanalyzeBtn = document.getElementById('reanalyze-btn');
+    if (reanalyzeBtn) {
+        reanalyzeBtn.addEventListener('click', function() {
+            reanalyzeBtn.disabled = true;
+            reanalyzeBtn.textContent = 'Queuing…';
+            fetch('/api/emails/' + emailId + '/analysis/retry', { method: 'POST' })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    reanalyzeBtn.textContent = data.message || 'Queued!';
+                    setTimeout(function() { window.location.reload(); }, 1500);
+                })
+                .catch(function() {
+                    reanalyzeBtn.textContent = 'Error – try again';
+                    reanalyzeBtn.disabled = false;
+                });
+        });
+    }
+
+    // Cancel analysis button (while pending/processing)
+    var cancelBtn = document.getElementById('cancel-analysis-btn');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            cancelBtn.disabled = true;
+            cancelBtn.textContent = 'Cancelling…';
+            fetch('/api/emails/' + emailId + '/analysis/cancel', { method: 'POST' })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.cancelled) {
+                        window.location.reload();
+                        return;
+                    }
+                    cancelBtn.textContent = data.message || 'Nothing to cancel';
+                    cancelBtn.disabled = false;
+                })
+                .catch(function() {
+                    cancelBtn.textContent = 'Error – try again';
+                    cancelBtn.disabled = false;
+                });
+        });
+    }
+
+    // Refresh analysis button (while pending/processing)
+    var refreshBtn = document.getElementById('refresh-analysis-btn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() { window.location.reload(); });
+        // Auto-refresh every 5s while processing
+        setTimeout(function() { window.location.reload(); }, 5000);
+    }
+
+    function collectAnalysisForm() {
+        var form = document.getElementById('ai-review-form');
+        if (!form) {
+            return null;
+        }
+        var data = {};
+        Array.prototype.forEach.call(form.elements, function(el) {
+            if (!el.name) {
+                return;
+            }
+            var value = el.value;
+            if (el.name === 'technician_required') {
+                if (value === 'true') {
+                    data[el.name] = true;
+                } else if (value === 'false') {
+                    data[el.name] = false;
+                } else {
+                    data[el.name] = null;
+                }
+                return;
+            }
+            data[el.name] = value;
+        });
+        return data;
+    }
+
+    function autosizeAnalysisTextareas() {
+        var form = document.getElementById('ai-review-form');
+        if (!form) {
+            return;
+        }
+        Array.prototype.forEach.call(form.querySelectorAll('textarea'), function(el) {
+            var wasDisabled = el.disabled;
+            if (wasDisabled) {
+                el.disabled = false;
+            }
+            el.style.height = 'auto';
+            el.style.height = Math.max(el.scrollHeight, 24) + 'px';
+            if (wasDisabled) {
+                el.disabled = true;
+            }
+        });
+    }
+
+    function setAnalysisEditMode(editing) {
+        var form = document.getElementById('ai-review-form');
+        if (!form) {
+            return;
+        }
+        form.classList.toggle('is-view', !editing);
+        form.classList.toggle('is-editing', editing);
+        Array.prototype.forEach.call(form.querySelectorAll('input, select, textarea'), function(el) {
+            el.disabled = !editing;
+        });
+        var editBtn = document.getElementById('edit-analysis-btn');
+        var saveBtn = document.getElementById('save-analysis-btn');
+        var cancelBtn = document.getElementById('cancel-edit-analysis-btn');
+        if (editBtn) {
+            editBtn.hidden = editing;
+        }
+        if (saveBtn) {
+            saveBtn.hidden = !editing;
+        }
+        if (cancelBtn) {
+            cancelBtn.hidden = !editing;
+        }
+        var statusEl = document.getElementById('analysis-save-status');
+        if (statusEl && !editing) {
+            statusEl.textContent = '';
+        }
+        autosizeAnalysisTextareas();
+    }
+
+    var analysisForm = document.getElementById('ai-review-form');
+    if (analysisForm) {
+        analysisForm.addEventListener('input', function(event) {
+            if (event.target && event.target.tagName === 'TEXTAREA') {
+                autosizeAnalysisTextareas();
+            }
+        });
+        autosizeAnalysisTextareas();
+    }
+
+    function patchAnalysis(approve) {
+        var form = document.getElementById('ai-review-form');
+        var wasDisabled = [];
+        if (form) {
+            Array.prototype.forEach.call(form.querySelectorAll('input, select, textarea'), function(el) {
+                if (el.disabled) {
+                    wasDisabled.push(el);
+                    el.disabled = false;
+                }
+            });
+        }
+        var payload = collectAnalysisForm();
+        wasDisabled.forEach(function(el) { el.disabled = true; });
+        if (!payload) {
+            return;
+        }
+        payload.approve = Boolean(approve);
+        var statusEl = document.getElementById('analysis-save-status');
+        var saveBtn = document.getElementById('save-analysis-btn');
+        var approveBtn = document.getElementById('approve-analysis-btn');
+        var editBtn = document.getElementById('edit-analysis-btn');
+        var cancelBtn = document.getElementById('cancel-edit-analysis-btn');
+        if (saveBtn) {
+            saveBtn.disabled = true;
+        }
+        if (approveBtn) {
+            approveBtn.disabled = true;
+        }
+        if (editBtn) {
+            editBtn.disabled = true;
+        }
+        if (cancelBtn) {
+            cancelBtn.disabled = true;
+        }
+        if (statusEl) {
+            statusEl.textContent = approve ? 'Approving…' : 'Saving…';
+        }
+        fetch('/api/emails/' + emailId + '/analysis', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(function(r) {
+                if (!r.ok) {
+                    return r.json().then(function(err) {
+                        throw new Error(err.detail || 'Save failed');
+                    });
+                }
+                return r.json();
+            })
+            .then(function() {
+                if (statusEl) {
+                    statusEl.textContent = approve ? 'Approved' : 'Saved';
+                }
+                window.location.reload();
+            })
+            .catch(function(err) {
+                if (statusEl) {
+                    statusEl.textContent = err.message || 'Error – try again';
+                }
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                }
+                if (approveBtn) {
+                    approveBtn.disabled = false;
+                }
+                if (editBtn) {
+                    editBtn.disabled = false;
+                }
+                if (cancelBtn) {
+                    cancelBtn.disabled = false;
+                }
+            });
+    }
+
+    var editAnalysisBtn = document.getElementById('edit-analysis-btn');
+    if (editAnalysisBtn) {
+        editAnalysisBtn.addEventListener('click', function() {
+            setAnalysisEditMode(true);
+            var first = document.querySelector('#ai-review-form textarea, #ai-review-form input, #ai-review-form select');
+            if (first) {
+                first.focus();
+            }
+        });
+    }
+    var cancelEditAnalysisBtn = document.getElementById('cancel-edit-analysis-btn');
+    if (cancelEditAnalysisBtn) {
+        cancelEditAnalysisBtn.addEventListener('click', function() {
+            var form = document.getElementById('ai-review-form');
+            if (form) {
+                form.reset();
+            }
+            setAnalysisEditMode(false);
+        });
+    }
+    var saveAnalysisBtn = document.getElementById('save-analysis-btn');
+    if (saveAnalysisBtn) {
+        saveAnalysisBtn.addEventListener('click', function() { patchAnalysis(false); });
+    }
+    var approveAnalysisBtn = document.getElementById('approve-analysis-btn');
+    if (approveAnalysisBtn) {
+        approveAnalysisBtn.addEventListener('click', function() { patchAnalysis(true); });
+    }
+    var nsRetry = document.getElementById('ns-retry-create');
+    if (nsRetry) {
+        nsRetry.addEventListener('click', function() {
+            if (!confirm('Retry NetSuite case create for this email?')) return;
+            fetch('/api/emails/' + encodeURIComponent(emailId) + '/netsuite/create', { method: 'POST' })
+                .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+                .then(function(x) {
+                    alert(x.ok ? 'Case create requested' : (x.d.detail || 'Failed'));
+                    if (x.ok) location.reload();
+                });
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header page-header-emails">
+    <div class="page-header-copy">
+        <p class="page-kicker">Inbox</p>
+        <h2>Emails</h2>
+        <p class="subtitle">Browse, search, and filter ingested mail</p>
+    </div>
+    <div class="page-header-meta">
+        <span class="meta-pill"><strong id="emails-count-hero">{{ result["total"] }}</strong> found</span>
+        <span class="meta-pill">Page {{ result["page"] }} / {{ result["total_pages"] or 1 }}</span>
+    </div>
+</section>
+
+<section class="panel panel-minimal emails-filters-panel">
+    <form method="get" action="/emails" class="emails-filter-form" id="emails-filter-form">
+        <div class="emails-search-row">
+            <div class="emails-search-block">
+                <label class="field-label" for="emails-search">Search</label>
+                <input id="emails-search" type="search" name="search"
+                       placeholder="Subject, sender, or body…"
+                       value="{{ params.search or '' }}">
+            </div>
+            <div class="emails-search-actions">
+                <button type="submit" class="btn btn-primary">Apply</button>
+                <a href="/emails" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+
+        {% set filters_active = (
+            params.is_read is not none
+            or params.has_attachments is not none
+            or params.processing_status
+            or params.ai_status
+            or params.mailbox
+            or params.folder
+            or params.sender_email
+            or params.importance
+            or params.date_from
+            or params.date_to
+            or (params.sort_by and params.sort_by != 'received_time')
+            or (params.sort_order and params.sort_order != 'desc')
+        ) %}
+
+        <button type="button"
+                class="emails-filters-toggle{% if filters_active %} is-open{% endif %}"
+                id="emails-filters-toggle"
+                aria-expanded="{{ 'true' if filters_active else 'false' }}"
+                aria-controls="emails-filters-panel-body">
+            <span class="emails-filters-toggle-label">
+                Filters
+                {% if filters_active %}<span class="emails-filters-active-dot" title="Filters applied"></span>{% endif %}
+            </span>
+            <span class="emails-filters-chevron" aria-hidden="true"></span>
+        </button>
+
+        <div class="emails-filters-collapse{% if filters_active %} is-open{% endif %}"
+             id="emails-filters-panel-body"
+             {% if not filters_active %}hidden{% endif %}>
+            <div class="emails-filters-grid">
+                <label class="field-stack">
+                    <span class="field-label">Read</span>
+                    <select name="is_read">
+                        <option value="">All</option>
+                        <option value="false" {% if params.is_read == false %}selected{% endif %}>Unread</option>
+                        <option value="true" {% if params.is_read == true %}selected{% endif %}>Read</option>
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Attachments</span>
+                    <select name="has_attachments">
+                        <option value="">All</option>
+                        <option value="true" {% if params.has_attachments == true %}selected{% endif %}>Has attachments</option>
+                        <option value="false" {% if params.has_attachments == false %}selected{% endif %}>None</option>
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Status</span>
+                    <select name="processing_status">
+                        <option value="">All</option>
+                        {% for status in filter_options.processing_statuses %}
+                        <option value="{{ status }}" {% if params.processing_status == status %}selected{% endif %}>{{ status }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">AI</span>
+                    <select name="ai_status" aria-label="AI status">
+                        <option value="">All</option>
+                        <option value="review_required" {% if params.ai_status == 'review_required' %}selected{% endif %}>Needs approval</option>
+                        <option value="completed" {% if params.ai_status == 'completed' %}selected{% endif %}>Analyzed</option>
+                        <option value="failed" {% if params.ai_status == 'failed' %}selected{% endif %}>Failed</option>
+                        <option value="pending" {% if params.ai_status == 'pending' %}selected{% endif %}>Queued</option>
+                        <option value="none" {% if params.ai_status == 'none' %}selected{% endif %}>Not analyzed</option>
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Mailbox</span>
+                    <select name="mailbox">
+                        <option value="">All</option>
+                        {% for mailbox in filter_options.mailboxes %}
+                        <option value="{{ mailbox }}" {% if params.mailbox == mailbox %}selected{% endif %}>{{ mailbox }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Folder</span>
+                    <select name="folder">
+                        <option value="">All</option>
+                        {% for folder in filter_options.folders %}
+                        <option value="{{ folder }}" {% if params.folder == folder %}selected{% endif %}>{{ folder }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Sender</span>
+                    <select name="sender_email">
+                        <option value="">All</option>
+                        {% for sender in filter_options.senders %}
+                        <option value="{{ sender }}" {% if params.sender_email == sender %}selected{% endif %}>{{ sender }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Importance</span>
+                    <select name="importance">
+                        <option value="">All</option>
+                        {% for level in filter_options.importance_levels %}
+                        <option value="{{ level }}" {% if params.importance == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">From</span>
+                    <input type="date" name="date_from" value="{{ params.date_from or '' }}">
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">To</span>
+                    <input type="date" name="date_to" value="{{ params.date_to or '' }}">
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Sort by</span>
+                    <select name="sort_by">
+                        <option value="received_time" {% if params.sort_by == 'received_time' %}selected{% endif %}>Received</option>
+                        <option value="subject" {% if params.sort_by == 'subject' %}selected{% endif %}>Subject</option>
+                        <option value="sender_email" {% if params.sort_by == 'sender_email' %}selected{% endif %}>Sender</option>
+                        <option value="sender_name" {% if params.sort_by == 'sender_name' %}selected{% endif %}>Sender name</option>
+                        <option value="confidence" {% if params.sort_by == 'confidence' %}selected{% endif %}>Confidence</option>
+                    </select>
+                </label>
+                <label class="field-stack">
+                    <span class="field-label">Order</span>
+                    <select name="sort_order">
+                        <option value="desc" {% if params.sort_order == 'desc' %}selected{% endif %}>Newest first</option>
+                        <option value="asc" {% if params.sort_order == 'asc' %}selected{% endif %}>Oldest first</option>
+                    </select>
+                </label>
+            </div>
+            <div class="emails-filter-actions">
+                <button type="submit" class="btn btn-primary">Apply filters</button>
+                <a href="/emails" class="btn btn-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section class="panel panel-minimal emails-results-panel" id="emails-table-panel"
+    data-undo-seconds="{{ settings.email_undo_expires_seconds }}"
+    data-confirm-delete="{{ 'true' if settings.email_confirm_delete else 'false' }}"
+    data-selection-dock="{{ 'true' if settings.email_selection_dock else 'false' }}">
+    <div class="panel-header emails-table-header">
+        <div>
+            <h3 class="emails-results-title"><span id="emails-count">{{ result["total"] }}</span> email(s)</h3>
+            <p class="emails-results-hint">Select rows to analyze. Remove stays here — double-click the dock link to jump up.</p>
+        </div>
+        <div class="emails-table-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="analyze-selected-btn" disabled>
+                Analyze selected
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-selection-btn" hidden>
+                Clear
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" id="delete-selected-btn" disabled>
+                Remove selected (<span id="selected-count">0</span>)
+            </button>
+            <span id="emails-delete-status" class="settings-status"></span>
+        </div>
+    </div>
+
+    <div id="emails-selection-dock" class="emails-selection-dock" hidden aria-live="polite">
+        <div class="emails-selection-dock-inner">
+            <span class="emails-selection-dock-count"><strong id="dock-selected-count">0</strong> selected</span>
+            <button type="button" class="btn btn-primary btn-sm" id="analyze-selected-dock-btn">
+                Analyze selected
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-selection-dock-btn">
+                Clear
+            </button>
+            <button type="button" class="emails-selection-dock-jump" id="jump-to-remove-dock-btn" title="Double-click to jump to Remove selected">
+                Double-click for Remove
+            </button>
+        </div>
+    </div>
+
+    <div class="emails-table-wrap">
+        <table class="data-table emails-table" id="emails-table">
+            <thead>
+                <tr>
+                    <th class="col-select">
+                        <input type="checkbox" id="select-all-emails" title="Select all on this page" aria-label="Select all on this page">
+                    </th>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Received</th>
+                    <th>Folder</th>
+                    <th>Status</th>
+                    <th>AI</th>
+                    <th>Confidence</th>
+                    <th class="col-action"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for email in result["items"] %}
+                <tr class="{% if not email.is_read %}row-unread{% endif %}" data-email-id="{{ email.email_id }}">
+                    <td class="col-select">
+                        <input type="checkbox" class="email-select" value="{{ email.email_id }}" aria-label="Select email">
+                    </td>
+                    <td>
+                        <span class="email-sender">{{ email.sender_name or email.sender_email or "Unknown" }}</span>
+                        {% if email.sender_name and email.sender_email %}
+                        <span class="email-sender-mail">{{ email.sender_email }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="email-subject">{{ email.subject or "(no subject)" }}</span>
+                    </td>
+                    <td class="email-when">{{ email.received_time | human_datetime }}</td>
+                    <td><span class="folder-chip">{{ email.folder }}</span></td>
+                    <td>
+                        <span class="badge badge-{{ email.processing_status }}">{{ email.processing_status }}</span>
+                        {% if email.has_attachments %}<span class="badge badge-attachment" title="Has attachments">Att</span>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-ai-{{ email.ai_status or 'none' }}">{{ email.ai_label }}</span>
+                    </td>
+                    <td>
+                        {% if email.ai_confidence is not none %}
+                        <span class="ai-confidence {% if email.ai_confidence >= 0.8 %}conf-high{% elif email.ai_confidence >= 0.5 %}conf-medium{% else %}conf-low{% endif %}">
+                            {{ "%.0f"|format(email.ai_confidence * 100) }}%
+                        </span>
+                        {% else %}
+                        <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-action">
+                        <div class="email-row-actions">
+                            <a class="email-open-link" href="/emails/{{ email.email_id }}">Open</a>
+                            {% if email.ai_status in ('pending', 'processing') %}
+                            <span class="email-analyze-slot is-muted">Queued</span>
+                            {% elif email.ai_status in ('completed', 'review_required') %}
+                            <span class="email-analyze-slot is-muted">Done</span>
+                            {% else %}
+                            <button type="button" class="email-analyze-btn" data-email-id="{{ email.email_id }}">Analyze</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="empty-state">No emails match your filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+        {% if result["page"] > 1 %}
+        <a href="?{{ params.query_string(result["page"] - 1) }}" class="btn btn-secondary">&laquo; Previous</a>
+        {% endif %}
+        <span class="pagination-status">Page {{ result["page"] }} of {{ result["total_pages"] or 1 }}</span>
+        {% if result["page"] < result["total_pages"] %}
+        <a href="?{{ params.query_string(result["page"] + 1) }}" class="btn btn-secondary">Next &raquo;</a>
+        {% endif %}
+        <label class="pagination-page-size">
+            Show
+            <select id="page-size-select" aria-label="Emails per page" onchange="window.location.href=this.value">
+                {% for size in [25, 50, 75, 100] %}
+                <option value="?{{ params.query_string(page=1, page_size=size) }}"
+                        {% if params.page_size == size %}selected{% endif %}>{{ size }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+</section>
+
+<div id="emails-undo-toast" class="emails-undo-toast" hidden role="status" aria-live="polite">
+    <span id="emails-undo-toast-message" class="emails-undo-toast-message"></span>
+    <button type="button" class="btn btn-primary btn-sm" id="emails-undo-btn">Undo</button>
+    <span id="emails-undo-toast-timer" class="emails-undo-toast-timer"></span>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/emails.js?v=emails-filters-collapse-1"></script>
+{% if settings.web_refresh_interval_seconds > 0 %}
+<script>
+    setInterval(function() { window.location.reload(); }, {{ settings.web_refresh_interval_seconds * 1000 }});
+</script>
+{% endif %}
+{% if settings.web_live_poll_seconds > 0 %}
+<script>
+(function() {
+    var lastCount = null;
+    var badge = document.getElementById('new-mail-badge');
+    function poll() {
+        fetch('/api/events/count')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (lastCount === null) {
+                    lastCount = data.count;
+                } else if (data.count !== lastCount) {
+                    lastCount = data.count;
+                    if (badge) badge.style.display = 'inline';
+                    window.location.reload();
+                }
+            })
+            .catch(function() {});
+    }
+    setInterval(poll, {{ settings.web_live_poll_seconds * 1000 }});
+    poll();
+})();
+</script>
+{% endif %}
+{% endblock %}

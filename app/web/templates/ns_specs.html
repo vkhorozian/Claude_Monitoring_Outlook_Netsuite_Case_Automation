@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>NS Specs</h1>
+  <p class="muted">NetSuite diagnostics — credentials never shown. Developer Mode.</p>
+</section>
+<div class="panel">
+  <h2>Connection</h2>
+  <p>Configured: <strong>{{ 'yes' if netsuite_configured else 'no' }}</strong></p>
+  <button type="button" id="ns-test-connection" class="btn">Test connection</button>
+  <div id="ns-connection-result" class="ns-result" role="status" aria-live="polite"></div>
+</div>
+<div class="panel">
+  <h2>Lookups</h2>
+  <div class="toolbar">
+    <select id="ns-lookup-kind">
+      <option value="projects">Projects</option>
+      <option value="customers">Customers</option>
+      <option value="contacts">Contacts</option>
+      <option value="options">Options</option>
+    </select>
+    <input id="ns-lookup-q" placeholder="Search…" />
+    <button type="button" id="ns-lookup-run" class="btn">Run lookup</button>
+  </div>
+  <div id="ns-lookup-result" class="ns-result" role="status" aria-live="polite"></div>
+</div>
+<div class="panel">
+  <h2>Test case create</h2>
+  <p class="muted">Requires confirm. Uses live sandbox.</p>
+  <textarea id="ns-create-json" rows="8" class="code-block">{
+  "title": "NS Specs test case",
+  "projectId": "",
+  "confirm": true
+}</textarea>
+  <button type="button" id="ns-create-run" class="btn btn-danger">Create test case</button>
+  <pre id="ns-create-result" class="code-block"></pre>
+</div>
+<div class="panel">
+  <h2>Recent operations</h2>
+  <button type="button" id="ns-ops-refresh" class="btn">Refresh</button>
+  <button type="button" id="ns-ops-clear" class="btn btn-danger">Clear diagnostic logs</button>
+  <pre id="ns-ops-list" class="code-block"></pre>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/ns_specs.js?v=ns-friendly-1"></script>
+{% endblock %}

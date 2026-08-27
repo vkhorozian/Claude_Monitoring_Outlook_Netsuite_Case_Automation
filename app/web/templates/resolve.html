@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>Resolve service request</h1>
+  <p class="muted">Fill missing fields and bind NetSuite IDs. Do not guess — pick from lookups.</p>
+  <p><a href="/emails/{{ email.email_id }}">&larr; Back to email</a></p>
+</section>
+
+{% if case_link and case_link.netsuite_case_number %}
+<div class="panel success">
+  <strong>NetSuite case:</strong> {{ case_link.netsuite_case_number }}
+  (status {{ case_link.status }}, reply {{ case_link.reply_status }})
+</div>
+{% endif %}
+
+<div class="panel">
+  <h2>Email</h2>
+  <p><strong>{{ email.subject or '(no subject)' }}</strong></p>
+  <p class="muted">From {{ email.sender_email or email.sender_name }} · {{ email.received_time }}</p>
+</div>
+
+{% if analysis %}
+<div class="panel">
+  <h2>AI flags</h2>
+  <p>Status: {{ analysis.processing_status }} · Confidence: {{ analysis.confidence }}</p>
+  {% if analysis.missing_fields %}
+  <p><strong>Missing:</strong> {{ analysis.missing_fields | join(', ') }}</p>
+  {% endif %}
+  {% if analysis.ambiguities %}
+  <p><strong>Ambiguities:</strong> {{ analysis.ambiguities | join(', ') }}</p>
+  {% endif %}
+</div>
+
+<form id="resolve-form" class="panel">
+  <h2>Case fields</h2>
+  <label>Summary<textarea name="summary" rows="3">{{ analysis.summary or '' }}</textarea></label>
+  <label>Customer<input name="customer" value="{{ analysis.customer or '' }}" /></label>
+  <label>Customer email<input name="customer_email" value="{{ analysis.customer_email or '' }}" /></label>
+  <label>Issue<textarea name="issue_description" rows="3">{{ analysis.issue_description or '' }}</textarea></label>
+  <label>Priority
+    <select name="priority">
+      {% for p in ['low','normal','high','urgent','unknown'] %}
+      <option value="{{ p }}" {% if analysis.priority == p %}selected{% endif %}>{{ p }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Category<input name="category" value="{{ analysis.category or '' }}" /></label>
+  <label>Case type<input name="case_type" value="{{ analysis.case_type or '' }}" /></label>
+  <label>Location<input name="location" value="{{ analysis.location or '' }}" /></label>
+  <label>Required action<textarea name="required_action" rows="2">{{ analysis.required_action or '' }}</textarea></label>
+  <label>Contact name<input name="contact_name" value="{{ analysis.contact_name or '' }}" /></label>
+  <label>Contact phone<input name="contact_phone" value="{{ analysis.contact_phone or '' }}" /></label>
+
+  <h2>NetSuite IDs</h2>
+  <p class="muted">Hints: project={{ analysis.project_name_hint or '—' }},
+    customer={{ analysis.customer_name_hint or analysis.customer or '—' }},
+    contact={{ analysis.contact_name_hint or analysis.contact_name or '—' }}</p>
+  <label>Project ID (required)<input name="ns_project_id" id="ns_project_id" value="{{ analysis.ns_project_id or '' }}" /></label>
+  <div class="toolbar">
+    <input id="project-q" placeholder="Search projects…" />
+    <button type="button" class="btn" data-lookup="projects">Search</button>
+  </div>
+  <div class="resolve-lookup-block">
+    <p id="project-results-hint" class="resolve-lookup-hint muted">Search for a project, then pick from the list.</p>
+    <label class="resolve-lookup-pick">Matching projects
+      <select id="project-results" disabled>
+        <option value="">— Run search first —</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Customer ID<input name="ns_customer_id" value="{{ analysis.ns_customer_id or '' }}" /></label>
+  <div class="toolbar">
+    <input id="customer-q" placeholder="Search customers…" />
+    <button type="button" class="btn" data-lookup="customers">Search</button>
+  </div>
+  <div class="resolve-lookup-block">
+    <p id="customer-results-hint" class="resolve-lookup-hint muted">Search for a customer, then pick from the list.</p>
+    <label class="resolve-lookup-pick">Matching customers
+      <select id="customer-results" disabled>
+        <option value="">— Run search first —</option>
+      </select>
+    </label>
+  </div>
+
+  <label>Contact ID<input name="ns_contact_id" value="{{ analysis.ns_contact_id or '' }}" /></label>
+  <label>Priority ID<input name="ns_priority_id" value="{{ analysis.ns_priority_id or '' }}" /></label>
+  <label>Case type ID<input name="ns_case_type_id" value="{{ analysis.ns_case_type_id or '' }}" /></label>
+  <label>Category ID<input name="ns_category_id" value="{{ analysis.ns_category_id or '' }}" /></label>
+  <label>Timezone ID<input name="ns_timezone_id" value="{{ analysis.ns_timezone_id or '' }}" /></label>
+
+  <div class="toolbar resolve-actions">
+    <button type="submit" class="btn" name="action" value="save">Save IDs</button>
+    <button type="submit" class="btn btn-primary" name="action" value="create">Save &amp; create NetSuite case</button>
+  </div>
+  <div id="resolve-result" class="resolve-status" role="status" aria-live="polite"></div>
+</form>
+{% else %}
+<p>No AI analysis yet for this email.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/resolve.js?v=resolve-case-fix-2"></script>
+{% endblock %}

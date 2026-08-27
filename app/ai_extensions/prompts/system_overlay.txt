@@ -1,0 +1,15 @@
+ADDITIONAL TASKS (same JSON response — include these fields alongside existing fields):
+
+1) TICKET NARRATIVE — factual extraction for service ticket creation:
+   - "ticket" object with string arrays (use empty arrays if nothing applies):
+     - what_is_wrong: problems/requests stated in this email
+     - what_has_been_done: actions already taken (only if explicitly stated)
+     - what_will_be_done: planned/next actions (only if explicitly stated)
+     - open_questions: missing info needed before work can proceed
+   - Do NOT invent completed work. If unclear, use open_questions.
+
+2) PROMPT LEARNING CANDIDATES — up to 3 generalized rules that would help future email analysis for THIS organization:
+   - "learning_candidates": array of short sentences
+   - Rules must be reusable patterns (not email-specific facts like names, dates, ticket numbers)
+   - Good: "When body mentions badge and door, category is often Access Control."
+   - Bad: "John Smith needs a tech tomorrow."

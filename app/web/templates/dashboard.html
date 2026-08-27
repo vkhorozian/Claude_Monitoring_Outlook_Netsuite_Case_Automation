@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header page-header-dashboard">
+    <div class="page-header-copy">
+        <h2>Dashboard</h2>
+        <p class="subtitle">
+            {% if selected_folder %}
+            Overview for <strong>{{ selected_folder }}</strong>
+            {% else %}
+            Overview of ingested emails
+            {% endif %}
+        </p>
+    </div>
+    {% if folders %}
+    <nav class="folder-switcher" aria-label="Filter by folder">
+        <a href="/" class="folder-switcher-chip{% if not selected_folder %} is-active{% endif %}">All</a>
+        {% for name in folders %}
+        <a href="/?folder={{ name | urlencode }}"
+           class="folder-switcher-chip{% if selected_folder == name %} is-active{% endif %}"
+           title="{{ name }}">{{ name }}</a>
+        {% endfor %}
+    </nav>
+    {% endif %}
+</section>
+
+<section class="panel panel-minimal dashboard-bento-section">
+    <div class="panel-header">
+        <h3>General</h3>
+    </div>
+    <div class="sandbox-bento">
+        <div class="sandbox-bento-lg">
+            <span class="sandbox-bento-val">{{ stats.total }}</span>
+            <span class="sandbox-bento-lbl">Total emails</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ stats.unread }}</span>
+            <span class="sandbox-bento-lbl">Unread</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ stats.today }}</span>
+            <span class="sandbox-bento-lbl">Today</span>
+        </div>
+        <div class="sandbox-bento-wide">
+            <span class="sandbox-bento-val">{{ stats.this_week }}</span>
+            <span class="sandbox-bento-lbl">This week</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ stats.with_attachments }}</span>
+            <span class="sandbox-bento-lbl">Attachments</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ stats.failures }}</span>
+            <span class="sandbox-bento-lbl">Failures</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ stats.monitored_folder_count }}</span>
+            <span class="sandbox-bento-lbl">Folders</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel panel-minimal dashboard-bento-section">
+    <div class="panel-header">
+        <h3>AI Analysis</h3>
+        <a href="/emails?ai_status=pending{% if selected_folder %}&amp;folder={{ selected_folder | urlencode }}{% endif %}" class="btn btn-secondary btn-sm">View Queue</a>
+    </div>
+    <div class="sandbox-bento sandbox-bento-ai">
+        <div class="sandbox-bento-lg">
+            <span class="sandbox-bento-val">{{ ai_stats.analyzed }}</span>
+            <span class="sandbox-bento-lbl">Analyzed</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.awaiting_analysis }}</span>
+            <span class="sandbox-bento-lbl">Awaiting</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.pending }}</span>
+            <span class="sandbox-bento-lbl">Queue</span>
+        </div>
+        <a href="/emails?ai_status=review_required{% if selected_folder %}&amp;folder={{ selected_folder | urlencode }}{% endif %}" class="sandbox-bento-wide">
+            <span class="sandbox-bento-val">{{ ai_stats.review_required }}</span>
+            <span class="sandbox-bento-lbl">Needs approval</span>
+        </a>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.failed }}</span>
+            <span class="sandbox-bento-lbl">Failed</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.high_priority }}</span>
+            <span class="sandbox-bento-lbl">High</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.urgent }}</span>
+            <span class="sandbox-bento-lbl">Urgent</span>
+        </div>
+        <div class="sandbox-bento-sm">
+            <span class="sandbox-bento-val">{{ ai_stats.technician_required }}</span>
+            <span class="sandbox-bento-lbl">Tech</span>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h3>Recent Emails</h3>
+        <a href="/emails{% if selected_folder %}?folder={{ selected_folder | urlencode }}{% endif %}" class="btn btn-secondary">View All</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Sender</th>
+                <th>Subject</th>
+                <th>Received</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for email in recent_emails %}
+            <tr>
+                <td>{{ email.sender_name or email.sender_email or "Unknown" }}</td>
+                <td>{{ email.subject or "(no subject)" }}</td>
+                <td>{{ email.received_time | human_datetime }}</td>
+                <td>
+                    <span class="badge badge-{{ email.processing_status }}">{{ email.processing_status }}</span>
+                    {% if not email.is_read %}<span class="badge badge-unread">unread</span>{% endif %}
+                    {% if email.has_attachments %}<span class="badge badge-attachment">📎</span>{% endif %}
+                </td>
+                <td><a href="/emails/{{ email.email_id }}">View</a></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">No emails ingested yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if settings.web_refresh_interval_seconds > 0 %}
+<script>
+    setInterval(function() { window.location.reload(); }, {{ settings.web_refresh_interval_seconds * 1000 }});
+</script>
+{% endif %}
+{% if settings.web_live_poll_seconds > 0 %}
+<script>
+(function() {
+    var lastCount = null;
+    var badge = document.getElementById('new-mail-badge');
+    function poll() {
+        fetch('/api/events/count')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (lastCount === null) {
+                    lastCount = data.count;
+                } else if (data.count !== lastCount) {
+                    lastCount = data.count;
+                    if (badge) badge.style.display = 'inline';
+                    window.location.reload();
+                }
+            })
+            .catch(function() {});
+    }
+    setInterval(poll, {{ settings.web_live_poll_seconds * 1000 }});
+    poll();
+})();
+</script>
+{% endif %}
+{% endblock %}

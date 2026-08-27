@@ -1,0 +1,3 @@
+-- Additive columns for expanded AI extraction schema (prompt v1.1+)
+-- Idempotent: safe to re-run (SQLite 3.35+ ignores duplicate ADD via application helper).
+-- The Python connection layer also ensures this column exists for older DBs.

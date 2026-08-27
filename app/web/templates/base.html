@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Outlook Service Tickets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=settings-tip-z-1">
+</head>
+<body>
+    {% set path = request.url.path %}
+    <header class="site-header">
+        <div class="container header-content">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-text">
+                    <span class="brand-name">Outlook Service Tickets</span>
+                    <span class="brand-tag">Local mail desk</span>
+                </span>
+            </a>
+            <nav class="main-nav" aria-label="Primary">
+                <a href="/" class="nav-link{% if path == '/' %} is-active{% endif %}">Dashboard</a>
+                <a href="/emails" class="nav-link{% if path.startswith('/emails') %} is-active{% endif %}">
+                    Emails
+                    <span id="new-mail-badge" class="new-mail-badge" style="display:none">New</span>
+                </a>
+                <a href="/settings" class="nav-link{% if path.startswith('/settings') %} is-active{% endif %}">Settings</a>
+                {% if settings.allow_dev_tools %}
+                <a href="/ai-metrics" class="nav-link{% if path.startswith('/ai-metrics') %} is-active{% endif %}">AI Metrics</a>
+                <a href="/ns-specs" class="nav-link{% if path.startswith('/ns-specs') %} is-active{% endif %}">NS Specs</a>
+                <a href="/sandbox" class="nav-link{% if path.startswith('/sandbox') %} is-active{% endif %}">Sandbox</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <div id="ai-pause-banner" class="ai-pause-banner" style="display:none" role="status"></div>
+
+    <main class="container main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Local email management interface &mdash; Phase 4</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+    (async function pollAiPause() {
+      try {
+        const res = await fetch('/api/ai/spend');
+        if (!res.ok) return;
+        const data = await res.json();
+        const banner = document.getElementById('ai-pause-banner');
+        if (!banner) return;
+        if (data.ai_paused) {
+          banner.style.display = 'block';
+          banner.textContent = 'AI processing is paused (' + (data.pause_reason || 'spend limit') + '). Resume in Settings.';
+        } else {
+          banner.style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

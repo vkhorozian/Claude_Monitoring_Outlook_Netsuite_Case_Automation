@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% from "macros/settings_info.html" import info_tip %}
+{% set spend_limits = spend_limits | default({
+    "alert_max": 25,
+    "hard_max": 200,
+    "price_input_max": 10,
+    "price_output_max": 20,
+}) %}
+
+{% block content %}
+<section class="page-header">
+    <h2>Settings</h2>
+    <p class="subtitle">Edit ingestion, web, and AI options. Host/port and API keys stay in <code>.env</code>.</p>
+</section>
+
+<p class="note" id="outlook-folder-status">Loading Outlook folders…</p>
+
+<form id="ingestion-settings-form" class="settings-layout">
+    <section class="panel panel-minimal settings-panel settings-panel-full settings-folders-section">
+        <div class="panel-header settings-folders-header">
+            <div>
+                <h3 class="settings-section-title-row">
+                    Monitored folders
+                    {{ info_tip("Outlook accounts and folder names the ingest service watches for new mail. Save settings after changes; restart the ingest service to apply.") }}
+                </h3>
+                <p class="settings-section-subtitle">Outlook folders the ingestion process watches</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="add-folder-row">Add folder</button>
+        </div>
+        <div class="settings-folders-toolbar">
+            <p class="note" id="folder-rows-hint">
+                Remove a folder from the list, then
+                <a href="#save-ingestion-settings-btn" id="jump-to-save-settings" class="save-settings-jump-link">Save settings</a>
+                to apply.
+            </p>
+        </div>
+        <div class="settings-folders-list-head" aria-hidden="true">
+            <span>Account</span>
+            <span>Folder</span>
+            <span></span>
+        </div>
+        <div id="folder-rows" class="settings-folders-list"></div>
+    </section>
+
+    <div class="settings-split-row">
+        <section class="panel panel-minimal settings-panel">
+            <h3>Ingestion</h3>
+            <div class="settings-form-grid settings-form-grid-compact">
+                <label>
+                    <span class="settings-label-row">
+                        Polling interval (seconds)
+                        {{ info_tip("How often the ingest service checks monitored Outlook folders for new messages.") }}
+                    </span>
+                    <input type="number" name="polling_interval_seconds" min="5" step="1" required
+                           value="{{ settings.polling_interval_seconds }}">
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Initial sync period
+                        {{ info_tip("When syncing a folder for the first time (or after a database clear), how far back to pull messages (e.g. 7d, 30d).") }}
+                    </span>
+                    <select name="initial_sync_period">
+                        {% for period in sync_periods %}
+                        <option value="{{ period }}" {% if settings.initial_sync_period == period %}selected{% endif %}>{{ period }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Log level
+                        {{ info_tip("Verbosity of application log files (ingest service, web server, AI worker).") }}
+                    </span>
+                    <select name="log_level">
+                        {% for level in log_levels %}
+                        <option value="{{ level }}" {% if settings.log_level == level %}selected{% endif %}>{{ level }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Database path
+                        {{ info_tip("SQLite file where ingested emails, AI analyses, and NetSuite links are stored.") }}
+                    </span>
+                    <input type="text" name="sqlite_db_path" required value="{{ db_path_display }}">
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Log directory
+                        {{ info_tip("Folder where rotating log files are written. Relative paths start from the project folder.") }}
+                    </span>
+                    <input type="text" name="log_dir" required value="{{ log_dir_display }}">
+                </label>
+            </div>
+            <p class="note">Paths are relative to the project folder unless you enter a full path.</p>
+        </section>
+
+        <section class="panel panel-minimal settings-panel">
+            <h3>Web application</h3>
+            <div class="settings-form-grid settings-form-grid-compact">
+                <label>
+                    <span class="settings-label-row">
+                        Page size
+                        {{ info_tip("Number of emails shown per page on the Emails list.") }}
+                    </span>
+                    <select name="web_page_size" required>
+                        {% for size in [25, 50, 75, 100] %}
+                        <option value="{{ size }}" {% if settings.web_page_size == size %}selected{% endif %}>{{ size }}</option>
+                        {% endfor %}
+                        {% if settings.web_page_size not in [25, 50, 75, 100] %}
+                        <option value="{{ settings.web_page_size }}" selected>{{ settings.web_page_size }} (current)</option>
+                        {% endif %}
+                    </select>
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Auto refresh (seconds, 0 = off)
+                        {{ info_tip("Full page reload interval on the Dashboard and Emails list. Set to 0 to disable automatic refresh.") }}
+                    </span>
+                    <input type="number" name="web_refresh_interval_seconds" min="0" step="1" required
+                           value="{{ settings.web_refresh_interval_seconds }}">
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Live poll (seconds, 0 = off)
+                        {{ info_tip("Lightweight API poll for new-mail counts on the Dashboard and Emails list. Reloads when new mail is detected. 0 = off.") }}
+                    </span>
+                    <input type="number" name="web_live_poll_seconds" min="0" step="1" required
+                           value="{{ settings.web_live_poll_seconds }}">
+                </label>
+                <label>
+                    <span class="settings-label-row">
+                        Undo remove window (seconds)
+                        {{ info_tip("How long the Undo link stays available after soft-deleting emails (15–600 seconds).") }}
+                    </span>
+                    <input type="number" name="email_undo_expires_seconds" min="15" max="600" step="1" required
+                           value="{{ settings.email_undo_expires_seconds }}">
+                </label>
+            </div>
+            <div class="settings-toggle-row">
+                <label class="settings-toggle">
+                    <input type="checkbox" name="email_confirm_delete" value="true"
+                           {% if settings.email_confirm_delete %}checked{% endif %}>
+                    <span class="settings-toggle-ui" aria-hidden="true"></span>
+                    <span class="settings-toggle-copy">
+                        <span class="settings-toggle-title-row">
+                            <strong>Confirm before Remove</strong>
+                            {{ info_tip("Show a confirmation dialog before soft-deleting selected emails from the list.") }}
+                        </span>
+                        <small>Ask “are you sure?” before soft-deleting selected emails</small>
+                    </span>
+                </label>
+                <label class="settings-toggle">
+                    <input type="checkbox" name="email_selection_dock" value="true"
+                           {% if settings.email_selection_dock %}checked{% endif %}>
+                    <span class="settings-toggle-ui" aria-hidden="true"></span>
+                    <span class="settings-toggle-copy">
+                        <span class="settings-toggle-title-row">
+                            <strong>Floating selection dock</strong>
+                            {{ info_tip("When rows are selected and you scroll the Emails list, show a floating Analyze / Remove dock.") }}
+                        </span>
+                        <small>Show Analyze dock when scrolled with rows selected</small>
+                    </span>
+                </label>
+            </div>
+            <dl class="detail-grid settings-readonly-grid">
+                <dt class="settings-label-row">
+                    Host
+                    {{ info_tip("Web server bind address. Edit WEB_HOST in .env and restart the web server to change.") }}
+                </dt>
+                <dd>{{ settings.web_host }}</dd>
+                <dt class="settings-label-row">
+                    Port
+                    {{ info_tip("Web server port (e.g. 8000). Edit WEB_PORT in .env and restart the web server to change.") }}
+                </dt>
+                <dd>{{ settings.web_port }}</dd>
+            </dl>
+            <p class="note">Host and port require editing <code>.env</code> and restarting the web server. Emails-list options apply after Save (refresh /emails).</p>
+        </section>
+    </div>
+
+    <section class="panel panel-minimal settings-panel settings-panel-full settings-ai-section">
+        <div class="panel-header">
+            <h3>AI analysis</h3>
+            <p class="settings-ai-subtitle">Tune how Claude reviews inbound email</p>
+        </div>
+        {% set interval_value = settings.ai_processing_interval %}
+        {% if interval_value < 15 %}{% set interval_value = 15 %}{% endif %}
+        {% if interval_value > 90 %}{% set interval_value = 90 %}{% endif %}
+        {% set retry_value = settings.max_ai_retries if settings.max_ai_retries in [1, 2, 3] else 3 %}
+        <div class="settings-ai-grid">
+            <div class="settings-ai-card">
+                <div class="settings-ai-card-head">
+                    <span class="settings-ai-card-title-row">
+                        <span class="settings-ai-card-title">Confidence threshold</span>
+                        {{ info_tip("Analyses with Claude confidence below this percentage are flagged for human review. Applied on the AI worker's next cycle after Save.") }}
+                    </span>
+                    <span class="settings-ai-value" id="ai-confidence-display" aria-live="polite">{{ "%.0f"|format(settings.ai_confidence_threshold * 100) }}%</span>
+                </div>
+                <p class="settings-ai-hint">Analyses below this score need human review</p>
+                <input type="range" class="settings-range" name="ai_confidence_threshold" id="ai-confidence-threshold"
+                       min="0" max="1" step="0.05" required
+                       value="{{ settings.ai_confidence_threshold }}"
+                       aria-valuetext="{{ '%.0f'|format(settings.ai_confidence_threshold * 100) }} percent">
+                <div class="settings-range-ends"><span>0%</span><span>100%</span></div>
+            </div>
+
+            <div class="settings-ai-card">
+                <div class="settings-ai-card-head">
+                    <span class="settings-ai-card-title-row">
+                        <span class="settings-ai-card-title">Claude model</span>
+                        {{ info_tip("Anthropic model the AI worker calls for each analysis. Applied on the worker's next cycle after Save.") }}
+                    </span>
+                </div>
+                <p class="settings-ai-hint">Model used by the AI worker</p>
+                <select name="claude_model" class="settings-ai-select" required>
+                    {% for label, model_id in claude_models %}
+                    <option value="{{ model_id }}" {% if settings.claude_model == model_id %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                    {% if settings.claude_model not in claude_model_ids %}
+                    <option value="{{ settings.claude_model }}" selected>{{ settings.claude_model }} (current — pick a listed model)</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="settings-ai-card">
+                <div class="settings-ai-card-head">
+                    <span class="settings-ai-card-title-row">
+                        <span class="settings-ai-card-title">Max output tokens</span>
+                        {{ info_tip("Upper limit on Claude's reply length per analysis. Raise this if long emails fail with invalid/truncated JSON. Applied on the worker's next cycle after Save.") }}
+                    </span>
+                </div>
+                <p class="settings-ai-hint">Stop generating after this many tokens</p>
+                <select name="ai_max_tokens" class="settings-ai-select" required>
+                    {% for n in ai_max_token_options %}
+                    <option value="{{ n }}" {% if settings.ai_max_tokens == n %}selected{% endif %}>
+                        {% if n == 2048 %}{{ n }} — recommended
+                        {% elif n == 8192 %}{{ n }} — 8K max
+                        {% else %}{{ n }}{% endif %}
+                    </option>
+                    {% endfor %}
+                    {% if settings.ai_max_tokens not in ai_max_token_options %}
+                    <option value="{{ settings.ai_max_tokens }}" selected>{{ settings.ai_max_tokens }} (current — pick a listed value)</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="settings-ai-card">
+                <div class="settings-ai-card-head">
+                    <span class="settings-ai-card-title-row">
+                        <span class="settings-ai-card-title">Processing interval</span>
+                        {{ info_tip("Seconds between queue checks when the AI worker is idle.") }}
+                    </span>
+                    <span class="settings-ai-value" id="ai-interval-display" aria-live="polite">{{ interval_value }}s</span>
+                </div>
+                <p class="settings-ai-hint">How often the worker checks the queue</p>
+                <input type="range" class="settings-range" name="ai_processing_interval" id="ai-processing-interval"
+                       min="15" max="90" step="5" required
+                       value="{{ interval_value }}"
+                       aria-valuetext="{{ interval_value }} seconds">
+                <div class="settings-range-ends"><span>15s</span><span>90s</span></div>
+            </div>
+
+            <div class="settings-ai-card">
+                <div class="settings-ai-card-head">
+                    <span class="settings-ai-card-title-row">
+                        <span class="settings-ai-card-title">Max AI retries</span>
+                        {{ info_tip("How many times to retry Claude before marking an analysis as failed.") }}
+                    </span>
+                </div>
+                <p class="settings-ai-hint">Attempts before marking analysis failed</p>
+                <div class="settings-retry-pills" role="radiogroup" aria-label="Max AI retries">
+                    {% for n in [1, 2, 3] %}
+                    <label class="settings-retry-pill {% if retry_value == n %}is-selected{% endif %}">
+                        <input type="radio" name="max_ai_retries" value="{{ n }}"
+                               {% if retry_value == n %}checked{% endif %} required>
+                        <span>{{ n }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-ai-toggles">
+            <label class="settings-toggle">
+                <input type="checkbox" name="ai_auto_process" value="true"
+                       {% if settings.ai_auto_process %}checked{% endif %}>
+                <span class="settings-toggle-ui" aria-hidden="true"></span>
+                <span class="settings-toggle-copy">
+                    <span class="settings-toggle-title-row">
+                        <strong>Auto-queue new emails</strong>
+                        {{ info_tip("Automatically queue each newly ingested email for Claude analysis. Requires the AI worker to be running.") }}
+                    </span>
+                    <small>Send newly ingested mail to Claude automatically</small>
+                </span>
+            </label>
+            <label class="settings-toggle">
+                <input type="checkbox" name="allow_dev_tools" value="true"
+                       {% if settings.allow_dev_tools %}checked{% endif %}>
+                <span class="settings-toggle-ui" aria-hidden="true"></span>
+                <span class="settings-toggle-copy">
+                    <span class="settings-toggle-title-row">
+                        <strong>Developer Mode</strong>
+                        {{ info_tip("Show AI Metrics, NS Specs, Sandbox, and local testing tools (clear database, sync now) in the navigation.") }}
+                    </span>
+                    <small>Show AI Metrics, NS Specs, Sandbox, and database tools</small>
+                </span>
+            </label>
+        </div>
+        <p class="note">Restart the AI worker after changing Claude options so they take effect.</p>
+    </section>
+
+    <section class="panel panel-minimal">
+        <h3 class="settings-section-title-row">
+            AI spend safeguards
+            {{ info_tip("Estimated spend tracking for Claude usage — not your Anthropic invoice. Hard limit auto-pauses the AI worker until you resume.") }}
+        </h3>
+        <p class="note">Estimates only — not Anthropic invoices. Hard limit pauses the AI worker until you resume.</p>
+        <div class="settings-form-grid">
+            <label>
+                <span class="settings-label-row">
+                    Alert threshold (USD)
+                    {{ info_tip("Soft limit: sends an alert email when estimated spend in the current period reaches this amount. AI keeps running.") }}
+                </span>
+                <span class="settings-currency-field{% if settings.ai_spend_alert_threshold_usd > 0 %} has-value{% endif %}" data-currency-field>
+                    <span class="settings-currency-prefix" aria-hidden="true">$</span>
+                    <input type="number" step="1" min="0" max="{{ spend_limits.alert_max }}"
+                           name="ai_spend_alert_threshold_usd"
+                           class="settings-input-placeholder-hint settings-currency-input"
+                           placeholder="{{ '$0 – $' ~ spend_limits.alert_max }}"
+                           value="{{ (settings.ai_spend_alert_threshold_usd|round|int) if settings.ai_spend_alert_threshold_usd > 0 else '' }}">
+                </span>
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Hard limit (USD)
+                    {{ info_tip("Hard stop: auto-pauses the AI worker and sends an alert when estimated spend hits this amount.") }}
+                </span>
+                <span class="settings-currency-field{% if settings.ai_spend_hard_limit_usd > 0 %} has-value{% endif %}" data-currency-field>
+                    <span class="settings-currency-prefix" aria-hidden="true">$</span>
+                    <input type="number" step="1" min="0" max="{{ spend_limits.hard_max }}"
+                           name="ai_spend_hard_limit_usd"
+                           class="settings-input-placeholder-hint settings-currency-input"
+                           placeholder="{{ '$0 – $' ~ spend_limits.hard_max }}"
+                           value="{{ (settings.ai_spend_hard_limit_usd|round|int) if settings.ai_spend_hard_limit_usd > 0 else '' }}">
+                </span>
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Alert email
+                    {{ info_tip("Where soft- and hard-limit alert emails are sent (via Outlook on this machine).") }}
+                </span>
+                <input type="email" name="ai_spend_alert_email"
+                       value="{{ settings.ai_spend_alert_email }}">
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Alert cooldown (hours)
+                    {{ info_tip("Minimum time between soft-threshold alert emails so you are not spammed near the limit.") }}
+                </span>
+                <input type="number" step="1" min="1" max="168"
+                       name="ai_spend_alert_cooldown_hours"
+                       class="settings-input-placeholder-hint"
+                       placeholder="1 – 168 (24 recommended)"
+                       value="{{ settings.ai_spend_alert_cooldown_hours if settings.ai_spend_alert_cooldown_hours > 0 else '' }}">
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Input price USD / MTok (default)
+                    {{ info_tip("Default estimated cost per million input tokens when model-specific pricing is not configured.") }}
+                </span>
+                <span class="settings-currency-field{% if settings.ai_price_input_usd_per_mtok > 0 %} has-value{% endif %}" data-currency-field>
+                    <span class="settings-currency-prefix" aria-hidden="true">$</span>
+                    <input type="number" step="1" min="0" max="{{ spend_limits.price_input_max }}"
+                           name="ai_price_input_usd_per_mtok"
+                           class="settings-input-placeholder-hint settings-currency-input"
+                           placeholder="{{ '$0 – $' ~ spend_limits.price_input_max }}"
+                           value="{{ (settings.ai_price_input_usd_per_mtok|round|int) if settings.ai_price_input_usd_per_mtok > 0 else '' }}">
+                </span>
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Output price USD / MTok (default)
+                    {{ info_tip("Default estimated cost per million output tokens used in spend calculations.") }}
+                </span>
+                <span class="settings-currency-field{% if settings.ai_price_output_usd_per_mtok > 0 %} has-value{% endif %}" data-currency-field>
+                    <span class="settings-currency-prefix" aria-hidden="true">$</span>
+                    <input type="number" step="1" min="0" max="{{ spend_limits.price_output_max }}"
+                           name="ai_price_output_usd_per_mtok"
+                           class="settings-input-placeholder-hint settings-currency-input"
+                           placeholder="{{ '$0 – $' ~ spend_limits.price_output_max }}"
+                           value="{{ (settings.ai_price_output_usd_per_mtok|round|int) if settings.ai_price_output_usd_per_mtok > 0 else '' }}">
+                </span>
+            </label>
+            <label>
+                <span class="settings-label-row">
+                    Stuck processing timeout (seconds)
+                    {{ info_tip("If an analysis stays in “processing” longer than this, the worker resets it to pending so it can retry.") }}
+                </span>
+                <input type="number" step="1" min="60" max="3600"
+                       name="ai_stuck_processing_timeout_seconds"
+                       class="settings-input-placeholder-hint"
+                       placeholder="60 – 3600 (600 recommended)"
+                       value="{{ settings.ai_stuck_processing_timeout_seconds if settings.ai_stuck_processing_timeout_seconds > 0 else '' }}">
+            </label>
+        </div>
+        <div class="settings-spend-controls">
+            <div class="settings-spend-controls-head">
+                <span class="settings-spend-controls-title">AI worker control</span>
+                {{ info_tip("Pause immediately stops the worker from claiming new AI jobs. Resume continues the queue. Does not stop Outlook ingestion.") }}
+            </div>
+            <div class="settings-spend-controls-row">
+                <div class="settings-spend-buttons">
+                    <button type="button" class="btn" id="ai-pause-btn">Pause AI now</button>
+                    <button type="button" class="btn btn-primary" id="ai-resume-btn">Resume AI</button>
+                </div>
+                <span id="ai-spend-status" class="settings-spend-status muted"></span>
+            </div>
+        </div>
+    </section>
+
+    <div class="settings-actions settings-actions-save">
+        <button type="submit" class="btn btn-primary btn-save-settings" id="save-ingestion-settings-btn">Save settings</button>
+        <span id="settings-status" class="settings-status"></span>
+    </div>
+</form>
+
+{% if settings.allow_dev_tools %}
+<section class="panel panel-minimal panel-testing-tools">
+    <h3>Testing tools</h3>
+    <p class="note testing-tools-warning">
+        Local development only. Clearing the database permanently removes all ingested emails and AI analysis results.
+    </p>
+    <p class="note">
+        Sync uses the saved <strong>initial sync period</strong> ({{ settings.initial_sync_period }}) and
+        <strong>monitored folders</strong>. Save settings first if you changed them.
+        Without clearing first, sync mostly skips emails already in the database.
+    </p>
+    <div class="settings-actions testing-tools-actions">
+        <button type="button" class="btn btn-danger" id="clear-database-btn">
+            Clear all emails and AI data
+        </button>
+        {{ info_tip("Permanently deletes all ingested emails and AI analyses from the local database. Cannot be undone.") }}
+        <button type="button" class="btn btn-secondary" id="sync-now-btn">
+            Sync from Outlook now
+        </button>
+        {{ info_tip("Pull mail from Outlook immediately using saved monitored folders and initial sync period. Mostly skips duplicates already in the database.") }}
+        <span id="testing-tools-status" class="settings-status"></span>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.SETTINGS_BOOTSTRAP = {
+    monitoredFolders: [
+        {% for folder in settings.monitored_folders %}
+        { mailbox: {{ folder.mailbox | tojson }}, folder: {{ folder.folder | tojson }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    allowDevTools: {{ settings.allow_dev_tools | tojson }}
+};
+</script>
+<script src="/static/js/settings.js?v=ai-max-tokens-1"></script>
+{% endblock %}

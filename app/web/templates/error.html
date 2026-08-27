@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header">
+    <h2>{{ title }}</h2>
+</section>
+
+<section class="panel error-panel">
+    <p class="error-code">Error {{ status_code }}</p>
+    <p>{{ message }}</p>
+    <a href="/" class="btn btn-primary">Return to Dashboard</a>
+</section>
+{% endblock %}

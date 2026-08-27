@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>AI Metrics</h1>
+  <p class="muted">Estimated usage only — not Anthropic invoices. Developer Mode.</p>
+</section>
+<div class="toolbar metrics-toolbar">
+  <label>Period
+    <select id="metrics-period">
+      <option value="today">Today</option>
+      <option value="7d" selected>7 days</option>
+      <option value="30d">30 days</option>
+      <option value="all">All time</option>
+    </select>
+  </label>
+  <button type="button" id="metrics-refresh" class="btn">Refresh</button>
+  <button type="button" id="metrics-clear" class="btn btn-danger">Clear usage logs</button>
+</div>
+<p id="metrics-note" class="muted"></p>
+<div class="stats-grid" id="metrics-cards"></div>
+<div class="panel metrics-chart-panel">
+  <h2>Over time</h2>
+  <canvas id="metrics-chart" height="120"></canvas>
+</div>
+<div class="panel">
+  <h2>By model</h2>
+  <pre id="metrics-by-model" class="code-block"></pre>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/js/ai_metrics.js?v=prompt-failure-rate-1"></script>
+{% endblock %}

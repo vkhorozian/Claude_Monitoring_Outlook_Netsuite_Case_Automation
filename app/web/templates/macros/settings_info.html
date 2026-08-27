@@ -1,0 +1,6 @@
+{% macro info_tip(text) -%}
+<button type="button" class="settings-info-tip" aria-label="More information">
+    <span class="settings-info-icon" aria-hidden="true">i</span>
+    <span class="settings-info-popover" role="tooltip">{{ text }}</span>
+</button>
+{%- endmacro %}
